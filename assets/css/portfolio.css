@@ -77,3 +77,35 @@
 @media(max-width:991px){.featured-grid{grid-template-columns:1fr}.featured-card{display:grid;grid-template-columns:minmax(220px,36%) 1fr}.featured-media{height:100%;min-height:270px;border-bottom:0;border-right:1px solid var(--color-card-border)}}
 @media(max-width:575px){#selected-work{padding:44px 0 24px}.selected-heading{margin-bottom:24px}.selected-heading p{font-size:1rem}.featured-grid{gap:22px}.featured-card{display:flex}.featured-media{min-height:0;border-right:0;border-bottom:1px solid var(--color-card-border)}.featured-body{padding:22px}.featured-body h3{font-size:1.45rem}.collection-media.result-image,.featured-media.result-image{height:230px}#image-viewer{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}.viewer-header{padding:12px}.viewer-header h2{font-size:1.05rem}}
 .result-image picture {display:block;width:100%;height:100%}
+
+/* Cards lift on hover, and their image zooms a touch. */
+.featured-card,.collection-card {transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s ease,border-color .25s ease}
+.featured-media,.collection-media {overflow:hidden}
+.featured-media img,.collection-media img,.tree-draw {transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+@media (hover:hover){
+.featured-card:hover,.collection-card:hover {transform:translateY(-3px);box-shadow:0 14px 32px -14px rgba(15,39,66,.28),0 4px 10px -6px rgba(15,39,66,.12)}
+.featured-card:hover .featured-media img,.collection-card:hover .collection-media img,.featured-card:hover .tree-draw,.collection-card:hover .tree-draw {transform:scale(1.035)}
+}
+.featured-card:focus-within,.collection-card:focus-within {box-shadow:0 14px 32px -14px rgba(15,39,66,.28)}
+@media (prefers-color-scheme:dark){.featured-card:hover,.collection-card:hover,.featured-card:focus-within,.collection-card:focus-within{box-shadow:0 16px 36px -14px rgba(0,0,0,.6)}}
+
+/* The model-search tree draws itself: root, then each edge and the node it reaches. */
+.has-tree-draw {position:relative}
+.tree-draw {position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;pointer-events:none}
+.tree-node {opacity:0;transform:scale(.6)}
+.tree-head {opacity:0}
+.is-drawing .tree-node {opacity:1;transform:none;transition:opacity .3s ease calc(var(--step)*.28s),transform .45s cubic-bezier(.3,1.5,.5,1) calc(var(--step)*.28s)}
+.is-drawing .tree-edge path:first-child {stroke-dashoffset:0 !important;transition:stroke-dashoffset .3s ease-in calc(var(--step)*.28s - .05s)}
+.is-drawing .tree-head {opacity:1;transition:opacity .1s linear calc(var(--step)*.28s + .2s)}
+
+/* Sections rise and fade in once. */
+.reveal-on-scroll {opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal-on-scroll.is-visible {opacity:1;transform:none}
+
+/* Ping-pong easter egg in the footer. */
+.footer {overflow:hidden}
+.pong-serve {cursor:pointer;user-select:none}
+.pong-ball,.pong-shadow {position:absolute;top:0;left:0;pointer-events:none}
+.pong-ball {width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3e0,#f7932e 55%,#d96d10)}
+.pong-shadow {width:12px;height:3px;margin:-1.5px 0 0 -6px;border-radius:50%;background:rgba(0,0,0,.6);filter:blur(1px)}
+@media (prefers-reduced-motion:reduce){.featured-card,.collection-card,.featured-media img,.collection-media img{transition:none}.featured-card:hover,.collection-card:hover{transform:none}.featured-card:hover img,.collection-card:hover img{transform:none}}

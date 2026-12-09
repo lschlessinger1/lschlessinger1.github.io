@@ -29,7 +29,7 @@ Personal portfolio website (louschlessinger.com) hosted on GitHub Pages. Static 
 
 - `index.html` — single-page site with Bootstrap layout
 - `assets/css/main.css` — custom styles with CSS custom properties
-- `assets/js/` — `main.js` (mobile-menu collapse, scrollspy `aria-current` sync, copyright year), `navigation-highlight.js`, and `image-viewer.js`
+- `assets/js/` — `main.js` (mobile-menu collapse, scrollspy `aria-current` sync, copyright year), `navigation-highlight.js`, `image-viewer.js`, `ink-reveal.js` (hero ink layer) and `page-motion.js` (section reveal, model-search tree, footer ping-pong)
 - `assets/data/` — `projects.json` and `research.json`, rendered into `index.html` at build time
 - `llms.txt` — generated Markdown summary for AI agents (from the JSON data + ProfilePage/Person JSON-LD); do not edit by hand
 - `assets/img/` — portfolio images (PNG/JPG with WebP variants)
