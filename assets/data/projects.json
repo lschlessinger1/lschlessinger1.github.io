@@ -64,7 +64,7 @@
     "title": "Chocolate ratings visualization",
     "description": "A D3 visualization of artisanal chocolate companies and ratings using expert review data from the Manhattan Chocolate Society.",
     "imgSrc": "assets/img/choco_viz.png",
-    "imgAlt": "Grid of 1,795 chocolate bars by cocoa percentage and expert rating",
+    "imgAlt": "Chocolate bars grouped by cocoa content, drawn as stacks of chocolate pieces with average ratings",
     "link": "https://louschlessinger.com/Chocolate-Rating-Visualization/main.html",
     "linkText": "View Project",
     "id": "chocolate-ratings",
