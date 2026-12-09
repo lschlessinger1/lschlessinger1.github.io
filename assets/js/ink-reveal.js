@@ -1,507 +1,530 @@
-// Hero "ink reveal": faint equations and small sketches are inked in by a
-// scan line sweeping across the hero once on load, the way an ink-detection
-// model surfaces letters in the Herculaneum scrolls. Fragments nod to math,
-// physics, CS, audio and vision, and to things Lou loves. On desktop,
-// hovering one reveals where it comes from. Purely decorative.
+// Hero "ink reveal": a scan line sweeps across the hero once on load and inks
+// in faint equations and small drawings, the way an ink-detection model
+// surfaces letters in the Herculaneum scrolls. Each nods to Lou's work and
+// interests. Hover (or tap) one and it comes alive. Purely decorative.
 (() => {
     'use strict';
 
     const hero = document.getElementById('intro-section');
-    const canvas = document.getElementById('ink-canvas');
-    if (!hero || !canvas || !canvas.getContext) {
+    const layer = document.getElementById('hero-ink');
+    if (!hero || !layer) {
         return;
     }
 
-    const SERIF = 'Georgia, "Times New Roman", serif';
-    const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-    const SANS = getComputedStyle(document.body).fontFamily || 'sans-serif';
-
-    // [text, style, source]. Styles: g = capitals, m = math, c = code.
-    // In math, ^{...} and _{...} (or ^x, _x) are typeset as super/subscripts.
-    const TEXTS = [
-        ['ΦΙΛΟΔΗΜΟΥ', 'g', 'Philodemus, from the Herculaneum papyri'],
-        ['ΠΕΡΙ ΚΑΚΙΩΝ', 'g', 'Philodemus, On Vices (Herculaneum)'],
-        ['SPQR', 'g', 'Rome, via Mary Beard'],
-        ['MI → MIU → MU ?', 'c', 'The MU puzzle, Gödel, Escher, Bach'],
-        ['G ↔ ¬Prov(⌜G⌝)', 'm', 'Gödel\'s incompleteness'],
-        ['1729 = 1^3 + 12^3 = 9^3 + 10^3', 'm', 'Hardy and Ramanujan\'s taxicab number'],
-        ['ζ(s) = Σ 1/n^s', 'm', 'Riemann zeta, Prime Obsession'],
-        ['e^{iπ} + 1 = 0', 'm', 'Euler\'s identity, The Joy of x'],
-        ['V − E + F = 2', 'm', 'Euler\'s formula, Proofs and Refutations'],
-        ['δS = 0', 'm', 'The principle of least action'],
-        ['iℏ ∂ψ/∂t = Ĥψ', 'm', 'Schrödinger\'s equation'],
-        ['∫ e^{iS/ℏ} 𝒟x', 'm', 'Feynman\'s path integral'],
-        ['E = mc^2', 'm', 'Einstein, via Bodanis'],
-        ['Δx Δp ≥ ℏ/2', 'm', 'Heisenberg\'s uncertainty principle'],
-        ['S = A/4', 'm', 'Black hole entropy, Hawking'],
-        ['X(f) = ∫ x(t) e^{−2πift} dt', 'm', 'The Fourier transform'],
-        ['m = 2595 log_{10}(1 + f/700)', 'm', 'The mel scale'],
-        ['H = −Σ p log p', 'm', 'Shannon entropy'],
-        ['f ∼ GP(m, k)', 'm', 'Gaussian processes, my NeurIPS 2019 work'],
-        ['P(y | do(x))', 'm', 'Pearl\'s do-calculus, The Book of Why'],
-        ['θ ← θ − η∇L', 'm', 'Gradient descent'],
-        ['softmax(QK^T/√d)V', 'c', 'Attention'],
-        ['λx. x', 'c', 'Lambda calculus'],
-        ['1. e4 c5 2. Nf3', 'c', 'The Sicilian, Grandmasters of Chess']
-    ];
-
-    const line = (c, pts) => {
-        c.beginPath();
-        c.moveTo(pts[0], pts[1]);
-        for (let i = 2; i < pts.length; i += 2) {
-            c.lineTo(pts[i], pts[i + 1]);
-        }
-        c.stroke();
-    };
-
-    // [width, height, source, draw(ctx)] drawn from the item's top-left.
-    const SKETCHES = [
-        [116, 46, 'Topspin, the Magnus effect', c => {
-            c.save();
-            c.translate(14, 22);
-            c.rotate(-0.45);
-            c.beginPath();
-            c.ellipse(0, 0, 11, 13, 0, 0, Math.PI * 2);
-            c.globalAlpha *= 0.45;
-            c.fill();
-            c.globalAlpha /= 0.45;
-            c.stroke();
-            c.beginPath();
-            c.roundRect ? c.roundRect(-3, 12, 6, 13, 2) : c.rect(-3, 12, 6, 13);
-            c.fill();
-            c.restore();
-            c.setLineDash([2, 4]);
-            c.beginPath();
-            c.moveTo(30, 14);
-            c.quadraticCurveTo(66, -8, 104, 36);
-            c.stroke();
-            c.setLineDash([]);
-            line(c, [62, 30, 82, 30]);
-            line(c, [72, 30, 72, 46]);
-            c.beginPath();
-            c.arc(106, 39, 4, 0, Math.PI * 2);
-            c.fill();
-        }],
-        [44, 44, 'Chess', c => {
-            const a = c.globalAlpha;
-            c.globalAlpha = a * 0.25;
-            c.fillRect(0, 0, 22, 22);
-            c.fillRect(22, 22, 22, 22);
-            c.globalAlpha = a;
-            c.strokeRect(0, 0, 44, 44);
-            c.font = `38px ${SERIF}`;
-            c.fillText('♞', 4, 38);
-        }],
-        [50, 42, 'Pocket aces, The Theory of Poker', c => {
-            const card = (dx, rot, suit) => {
-                c.save();
-                c.translate(dx, 4);
-                c.rotate(rot);
-                c.beginPath();
-                c.roundRect ? c.roundRect(0, 0, 26, 36, 3) : c.rect(0, 0, 26, 36);
-                c.stroke();
-                c.font = `11px ${SERIF}`;
-                c.fillText('A', 4, 12);
-                c.font = `14px ${SERIF}`;
-                c.fillText(suit, 8, 28);
-                c.restore();
-            };
-            card(4, -0.12, '♠');
-            card(20, 0.1, '♥');
-        }],
-        [56, 28, 'Cuneiform, The Epic of Gilgamesh', c => {
-            const wedge = (x, y, flat) => {
-                c.beginPath();
-                if (flat) {
-                    c.moveTo(x, y - 4); c.lineTo(x + 6, y); c.lineTo(x, y + 4);
-                } else {
-                    c.moveTo(x - 4, y); c.lineTo(x, y + 6); c.lineTo(x + 4, y);
-                }
-                c.closePath();
-                c.fill();
-                if (flat) {
-                    line(c, [x + 5, y, x + 16, y]);
-                } else {
-                    line(c, [x, y + 5, x, y + 18]);
-                }
-            };
-            wedge(2, 8, true); wedge(2, 20, true);
-            wedge(24, 4, false); wedge(32, 4, false);
-            wedge(40, 12, true);
-        }],
-        [96, 26, 'An audio waveform', c => {
-            c.beginPath();
-            for (let i = 0; i <= 96; i++) {
-                const v = Math.sin(i * 0.55) * Math.sin(i * 0.11 + 1) * 11 * Math.exp(-i / 40);
-                if (i === 0) {
-                    c.moveTo(0, 13 + v);
-                } else {
-                    c.lineTo(i, 13 + v);
-                }
-            }
-            c.stroke();
-        }],
-        [64, 30, 'A spectrogram', c => {
-            const a = c.globalAlpha;
-            for (let i = 0; i < 16; i++) {
-                for (let j = 0; j < 6; j++) {
-                    const e = Math.max(0, Math.sin(i * 0.5 + j * 0.9) * Math.exp(-j / 3));
-                    c.globalAlpha = a * (0.15 + e * 0.85);
-                    c.fillRect(i * 4, 25 - j * 5, 3, 4);
-                }
-            }
-            c.globalAlpha = a;
-        }],
-        [32, 32, 'A Gabor filter, the V1 receptive field (Hubel and Wiesel)', c => {
-            c.save();
-            c.beginPath();
-            c.arc(16, 16, 15, 0, Math.PI * 2);
-            c.stroke();
-            c.clip();
-            c.translate(16, 16);
-            c.rotate(0.6);
-            for (let k = -3; k <= 3; k++) {
-                c.fillRect(k * 6 - 1.5, -16, 3, 32);
-            }
-            c.restore();
-        }],
-        [40, 40, 'A cube: 8 − 12 + 6 = 2', c => {
-            c.strokeRect(0, 12, 26, 26);
-            c.strokeRect(12, 0, 26, 26);
-            line(c, [0, 12, 12, 0]);
-            line(c, [26, 12, 38, 0]);
-            line(c, [0, 38, 12, 26]);
-            line(c, [26, 38, 38, 26]);
-        }],
-        [44, 40, 'The impossible triangle, after Escher', c => {
-            // Penrose triangle: three bars that cannot meet.
-            const P = [[22, 0], [44, 38], [0, 38]];
-            const t = 7;
-            line(c, [P[0][0], P[0][1], P[1][0], P[1][1], P[2][0], P[2][1], P[0][0], P[0][1]]);
-            line(c, [22, t * 2, 44 - t * 1.7, 38 - t, t * 1.7, 38 - t, 22, t * 2]);
-            line(c, [22, 0, 44 - t * 1.7, 38 - t]);
-            line(c, [44, 38, t * 1.7, 38 - t]);
-            line(c, [0, 38, 22, t * 2]);
-        }],
-        [44, 44, 'Vitruvian Man, Leonardo', c => {
-            c.beginPath();
-            c.arc(22, 23, 20, 0, Math.PI * 2);
-            c.stroke();
-            c.strokeRect(6, 9, 32, 32);
-            c.beginPath();
-            c.arc(22, 13, 3, 0, Math.PI * 2);
-            c.stroke();
-            line(c, [22, 16, 22, 30]);
-            line(c, [6, 19, 38, 19]);
-            line(c, [3, 13, 22, 20, 41, 13]);
-            line(c, [16, 41, 22, 30, 28, 41]);
-            line(c, [8, 38, 22, 30, 36, 38]);
-        }],
-        [56, 44, 'Composition, after Mondrian', c => {
-            const a = c.globalAlpha;
-            c.globalAlpha = a * 0.55;
-            c.fillRect(0, 0, 22, 18);
-            c.fillRect(40, 32, 16, 12);
-            c.globalAlpha = a * 0.3;
-            c.fillRect(22, 32, 18, 12);
-            c.globalAlpha = a;
-            c.lineWidth *= 1.8;
-            c.strokeRect(0, 0, 56, 44);
-            line(c, [22, 0, 22, 44]);
-            line(c, [0, 18, 56, 18]);
-            line(c, [40, 18, 40, 44]);
-            line(c, [22, 32, 56, 32]);
-            line(c, [0, 32, 22, 32]);
-        }],
-        [96, 18, 'Saper vedere, in Leonardo\'s mirror writing', c => {
-            c.save();
-            c.scale(-1, 1);
-            c.font = `italic 15px ${SERIF}`;
-            c.fillText('saper vedere', -92, 14);
-            c.restore();
-        }]
-    ];
-
-    const DURATION = 2600;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const ctx = canvas.getContext('2d');
-    let items = [];
-    let width = 0;
-    let height = 0;
-    let ink = '201, 219, 234';
-    let done = false;
-    let hovered = null;
+    const SCAN_MS = 2400;
+    let uid = 0;
 
     const rand = (seed => () => {
         seed = (seed * 16807) % 2147483647;
         return (seed - 1) / 2147483646;
     })(1 + Math.floor(Math.random() * 2147483645));
     const shuffle = list => list.map(v => [rand(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+    const f = n => +n.toFixed(2);
 
-    // Split "e^{iπ} + 1" into runs: [{t, level}] with level 0, 1 (sup) or -1 (sub).
-    function parseMath(src) {
-        const runs = [];
+    // ---------- Math: a tiny "^{}" / "_{}" notation to MathML ----------
+    const WORDS = ['softmax', 'log', 'Prov', 'GP', 'do', 'mc'];
+    const OPS = new Set('Σ∫∂∇√¬↔≥←→∼−+=/|(),.⌜⌝·?∀∃>'.split(''));
+    function mathTokens(src) {
+        const out = [];
         let i = 0;
-        let buf = '';
-        const flush = () => {
-            if (buf) {
-                runs.push({ t: buf, level: 0 });
-                buf = '';
-            }
-        };
         while (i < src.length) {
-            const ch = src[i];
-            if ((ch === '^' || ch === '_') && i + 1 < src.length) {
-                flush();
-                const level = ch === '^' ? 1 : -1;
+            const rest = src.slice(i);
+            const word = WORDS.find(w => rest.startsWith(w) && w !== 'mc');
+            const cp = String.fromCodePoint(src.codePointAt(i));
+            if (cp === ' ') {
+                const next = src[i + 1];
+                if (out.length && !out[out.length - 1].startsWith('<mo') && next && !OPS.has(next)) {
+                    out.push('<mspace width="0.22em"/>');
+                }
+                i++;
+            } else if (cp === '^' || cp === '_') {
+                let body;
                 if (src[i + 1] === '{') {
                     const end = src.indexOf('}', i + 2);
-                    runs.push({ t: src.slice(i + 2, end), level });
+                    body = src.slice(i + 2, end);
                     i = end + 1;
                 } else {
-                    const cp = String.fromCodePoint(src.codePointAt(i + 1));
-                    runs.push({ t: cp, level });
-                    i += 1 + cp.length;
+                    body = String.fromCodePoint(src.codePointAt(i + 1));
+                    i += 1 + body.length;
                 }
+                const base = out.pop() || '<mrow></mrow>';
+                out.push(`<${cp === '^' ? 'msup' : 'msub'}>${base}<mrow>${mathTokens(body).join('')}</mrow></${cp === '^' ? 'msup' : 'msub'}>`);
+            } else if (word) {
+                out.push(`<mi class="up">${word}</mi>`);
+                i += word.length;
+            } else if (/[0-9]/.test(cp)) {
+                const m = rest.match(/^[0-9]+/)[0];
+                out.push(`<mn>${m}</mn>`);
+                i += m.length;
+            } else if (OPS.has(cp)) {
+                const prev = out[out.length - 1];
+                const prefix = (cp === '−' || cp === 'Σ') && (!prev || prev.startsWith('<mo'));
+                const tight = prefix || '/⌜⌝'.includes(cp);
+                out.push(`<mo${prefix ? ' form="prefix"' : ''}${tight ? ' lspace="0" rspace="0"' : ''}>${cp}</mo>`);
+                i += cp.length;
             } else {
-                buf += ch;
-                i++;
+                out.push(`<mi>${cp}</mi>`);
+                i += cp.length;
             }
         }
-        flush();
-        return runs;
+        return out;
     }
+    const toMathML = src => `<math display="inline">${mathTokens(src).join('')}</math>`;
 
-    function fontFor(style, size) {
-        if (style === 'c') {
-            return `400 ${size}px ${MONO}`;
-        }
-        return `${style === 'm' ? 'italic ' : ''}400 ${size}px ${SERIF}`;
-    }
+    // [kind, content, caption]
+    const TEXTS = [
+        ['caps', 'ΦΙΛΟΔΗΜΟΥ', 'Philodemus · the Herculaneum papyri'],
+        ['caps', 'ΠΕΡΙ ΚΑΚΙΩΝ', 'Philodemus · On Vices'],
+        ['caps', 'SPQR', 'The Senate and People of Rome'],
+        ['code', 'MI → MIU → … → MU?', 'The MU puzzle · Gödel, Escher, Bach'],
+        ['math', 'G ↔ ¬Prov(⌜G⌝)', 'Gödel · Incompleteness'],
+        ['math', '1729 = 1^3 + 12^3 = 9^3 + 10^3', 'Hardy & Ramanujan · The taxicab number'],
+        ['math', 'ζ(s) = Σ n^{−s}', 'Riemann · The zeta function'],
+        ['math', 'e^{iπ} + 1 = 0', 'Euler · The most beautiful identity'],
+        ['math', 'V − E + F = 2', 'Euler · Proofs and Refutations'],
+        ['math', 'δS = 0', 'The principle of least action'],
+        ['math', 'iℏ∂_tψ = Ĥψ', 'Schrödinger · Wave mechanics'],
+        ['math', 'Δx Δp ≥ ℏ/2', 'Heisenberg · Uncertainty'],
+        ['math', 'E = mc^2', 'Einstein · Mass–energy equivalence'],
+        ['math', 'S = A/4', 'Bekenstein & Hawking · Black hole entropy'],
+        ['math', 'X(f) = ∫ x(t) e^{−2πift} dt', 'Fourier · Every sound is a sum of waves'],
+        ['math', 'H = −Σ p log p', 'Shannon · Information'],
+        ['math', 'f ∼ GP(m, k)', 'Gaussian processes · My NeurIPS 2019 paper'],
+        ['math', 'P(y | do(x))', 'Pearl · The Book of Why'],
+        ['math', 'θ ← θ − η∇L', 'Gradient descent'],
+        ['math', 'softmax(QK^T/√d)V', 'Attention'],
+        ['code', 'λx.x', 'Church · The lambda calculus'],
+        ['code', '1. e4 c5', 'The Sicilian · Grandmasters of Chess'],
+        ['mirror', 'saper vedere', 'Leonardo · “Knowing how to see,” in mirror script']
+    ];
 
-    // Measure (and optionally draw) a text item with super/subscripts.
-    function setText(item, draw) {
-        let x = item.x || 0;
-        let w = 0;
-        for (const run of item.runs) {
-            const size = run.level ? item.size * 0.68 : item.size;
-            ctx.font = fontFor(item.style, size);
-            const rw = ctx.measureText(run.t).width;
-            if (draw) {
-                const dy = run.level === 1 ? -item.size * 0.38 : run.level === -1 ? item.size * 0.18 : 0;
-                ctx.fillText(run.t, x, item.top + item.size * 0.82 + dy);
+    // ---------- Drawings ----------
+    // Each returns { w, h, svg, enter?, leave? }. Animations marked
+    // h-in run on enter, h-out on leave, h-loop run while hovered.
+    const anim = (tag, attrs, cls) => `<${tag} class="${cls}" begin="indefinite" ${Object.entries(attrs).map(([k, v]) => `${k}="${v}"`).join(' ')}/>`;
+    const ease = n => Array(n).fill('0.4 0 0.2 1').join(';');
+    const svg = (w, h, body, defs = '', dw = w) => `<svg viewBox="0 0 ${w} ${h}" style="width:calc(${dw}px * var(--ink-scale, 1));height:auto" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${defs ? `<defs>${defs}</defs>` : ''}${body}</svg>`;
+    const SUIT = {
+        heart: 'M12 21C12 21 2 14.5 2 8.5 2 5.4 4.4 3 7.3 3 9.4 3 11.1 4.2 12 6c.9-1.8 2.6-3 4.7-3C19.6 3 22 5.4 22 8.5 22 14.5 12 21 12 21z',
+        spade: 'M12 2C12 2 3 9 3 14c0 2.8 2.2 5 5 5 1.5 0 2.8-.6 3.5-1.6L10 22h4l-1.5-4.6c.7 1 2 1.6 3.5 1.6 2.8 0 5-2.2 5-5C21 9 12 2 12 2z'
+    };
+
+    const DRAWINGS = [
+        // Table tennis: a topspin loop over the net, bounce, and away.
+        ['Table tennis · Topspin and the Magnus effect', () => {
+            const ball = 'M0 0 Q36 -30 74 17 Q88 -4 112 4';
+            return {
+                w: 150, h: 62,
+                svg: svg(150, 62, `
+                    <rect x="8" y="44" width="134" height="3" rx="1" fill="currentColor" stroke="none" opacity=".7"/>
+                    <path d="M22 47v13M128 47v13M70 47l-6 13M80 47l6 13" opacity=".6"/>
+                    <path d="M75 44V32" stroke-width="1.5"/><path d="M71.5 32h7" stroke-width="1.5"/>
+                    <path d="M32 26Q68 -4 106 43Q120 22 144 30" stroke-dasharray="1.5 4" opacity=".55"/>
+                    <ellipse cx="106" cy="44" rx="5" ry="1.2" fill="currentColor" stroke="none" opacity="0">
+                        ${anim('animate', { attributeName: 'opacity', values: '0;0;.9;0', keyTimes: '0;.55;.6;1', dur: '1.2s' }, 'h-in')}
+                    </ellipse>
+                    <g transform="rotate(-24 20 46)">
+                        <ellipse cx="20" cy="26" rx="9" ry="10.5" fill="currentColor" fill-opacity=".35"/>
+                        <rect x="17.6" y="35.5" width="4.8" height="11" rx="2" fill="currentColor" stroke="none"/>
+                        ${anim('animateTransform', { attributeName: 'transform', type: 'rotate', values: '-24 20 46;-40 20 46;16 20 46;-24 20 46', keyTimes: '0;.3;.55;1', dur: '.7s', additive: 'replace' }, 'h-in')}
+                    </g>
+                    <circle cx="32" cy="26" r="3.2" fill="currentColor" stroke="none">
+                        ${anim('animateMotion', { path: ball, dur: '1.2s', keyPoints: '0;0;1', keyTimes: '0;.2;1', calcMode: 'linear' }, 'h-in')}
+                    </circle>`)
+            };
+        }],
+        // Poker: pocket aces that fan open.
+        ['Poker · Pocket aces', () => {
+            const card = (x, y, rot, wide, suit, red) => `
+                <g transform="translate(${x} ${y})"><g transform="rotate(${rot} 14 40)">
+                    <rect width="28" height="40" rx="3" fill="currentColor" fill-opacity=".1"/>
+                    <g class="${red ? 'ink-red' : ''}" fill="currentColor" stroke="none">
+                        <text x="4" y="10" font-family="Georgia, serif" font-size="9">A</text>
+                        <path d="${SUIT[suit]}" transform="translate(3.6 12) scale(.27)"/>
+                        <path d="${SUIT[suit]}" transform="translate(6.8 13) scale(.6)"/>
+                    </g>
+                    ${anim('animateTransform', { attributeName: 'transform', type: 'rotate', from: `${rot} 14 40`, to: `${wide} 14 40`, dur: '.5s', fill: 'freeze', ...{ calcMode: 'spline', keySplines: '0.3 0 0.1 1', keyTimes: '0;1' } }, 'h-in')}
+                    ${anim('animateTransform', { attributeName: 'transform', type: 'rotate', from: `${wide} 14 40`, to: `${rot} 14 40`, dur: '.4s', fill: 'freeze', ...{ calcMode: 'spline', keySplines: '0.3 0 0.1 1', keyTimes: '0;1' } }, 'h-out')}
+                </g></g>`;
+            return { w: 64, h: 58, svg: svg(64, 58, card(10, 8, -9, -24, 'spade', false) + card(24, 6, 9, 24, 'heart', true), '', 74) };
+        }],
+        // Chess: a knight that rears up.
+        ['Chess · The knight', () => ({
+            w: 40, h: 46,
+            svg: svg(40, 46, `
+                <g transform="translate(3 2)">
+                    <g>
+                        <path d="M10 35C10 28 14 24 16 20L11 21C9 21.5 7.5 20 8 18L14 9 15 5 18 8C24 9 28 15 27 25L26 35Z" fill="currentColor" fill-opacity=".3" stroke-width="1.1"/>
+                        <circle cx="15.5" cy="12" r=".9" fill="currentColor" stroke="none"/>
+                        <path d="M19 9C23 12 25 17 24 24" stroke-width=".9" opacity=".8"/>
+                        ${anim('animateTransform', { attributeName: 'transform', type: 'rotate', values: '0 26 35;-14 26 35;-14 26 35;0 26 35', keyTimes: '0;.35;.6;1', dur: '.9s', calcMode: 'spline', keySplines: ease(3) }, 'h-in')}
+                    </g>
+                    <path d="M7 38h20v-3H7z" fill="currentColor" fill-opacity=".3" stroke-width="1.1"/>
+                    <path d="M2 41.5h30" opacity=".5"/>
+                </g>`, '', 54)
+        })],
+        // Gilgamesh: cuneiform pressed into clay, wedge by wedge.
+        ['Cuneiform · The Epic of Gilgamesh', () => {
+            // [x, y, angle, length, head]: the head sits at (x, y), pointing along the angle.
+            const wedges = [
+                [3, 17, 0, 22, 7], [14, 6, 90, 22, 7], [21.8, 9.2, 135, 19, 7], [21.8, 24.8, -135, 19, 7],
+                [32, 11, 0, 16, 7], [32, 23, 0, 16, 7], [51, 6, 90, 22, 7],
+                [58, 12, 45, 0, 8], [58, 24, 45, 0, 8]
+            ];
+            const n = wedges.length;
+            const total = f(0.3 + n * 0.08);
+            const body = wedges.map(([x, y, ang, len, head], i) => {
+                const t0 = f((0.15 + i * 0.08) / total);
+                const t1 = f(Math.min(0.99, t0 + 0.07 / total));
+                return `<g transform="translate(${x} ${y}) rotate(${ang})">
+                    <path d="M0 ${-head / 2}L${f(head * 0.85)} 0L0 ${head / 2}Z" fill="currentColor" stroke-width=".5"/>
+                    ${len > head ? `<path d="M${f(head * 0.7)} 0H${len}" stroke-width="1"/>` : ''}
+                    ${anim('animate', { attributeName: 'opacity', values: '1;.1;.1;1;1', keyTimes: `0;${f(0.08 / total)};${t0};${t1};1`, dur: `${total}s` }, 'h-in')}
+                </g>`;
+            }).join('');
+            return { w: 70, h: 34, svg: svg(70, 34, body, '', 80) };
+        }],
+        // Audio: a periodic speech-like waveform that scrolls while hovered.
+        ['Audio · A waveform', () => {
+            let d = '';
+            for (let i = 0; i <= 200; i++) {
+                const env = Math.pow(Math.sin((Math.PI * i) / 50), 2) * (0.55 + 0.45 * Math.sin((Math.PI * i) / 100) ** 2);
+                const v = env * (Math.sin(i * 0.9) * 0.7 + Math.sin(i * 0.37) * 0.3) * 11;
+                d += `${i ? 'L' : 'M'}${i} ${f(14 + v)}`;
             }
-            x += rw;
-            w += rw;
+            const id = `wv${uid++}`;
+            return {
+                w: 100, h: 28,
+                svg: svg(100, 28, `<g clip-path="url(#${id})"><g><path d="${d}" stroke-width="1"/>
+                    ${anim('animateTransform', { attributeName: 'transform', type: 'translate', from: '0 0', to: '-100 0', dur: '1.6s', repeatCount: 'indefinite' }, 'h-loop')}
+                    </g></g>`, `<clipPath id="${id}"><rect width="100" height="28"/></clipPath>`)
+            };
+        }],
+        // Audio: a spectrogram with harmonics and a playhead.
+        ['Audio · A spectrogram', () => {
+            let cells = '';
+            for (let c = 0; c < 18; c++) {
+                const f0 = 1.6 + Math.sin(c / 3) * 0.6;
+                for (let r = 0; r < 8; r++) {
+                    const harm = Math.exp(-Math.pow(((r + 0.5) % f0) - f0 / 2, 2) * 1.4);
+                    const e = Math.max(0.08, harm * Math.exp(-r / 6) * (0.5 + 0.5 * Math.sin(c / 2.2) ** 2));
+                    cells += `<rect x="${c * 4}" y="${30 - (r + 1) * 3.75}" width="3.2" height="3" rx=".6" fill="currentColor" stroke="none" opacity="${f(e)}"/>`;
+                }
+            }
+            return {
+                w: 72, h: 32,
+                svg: svg(72, 32, `${cells}<path d="M0 0V31" stroke-width="1.4" opacity="0">
+                    ${anim('animate', { attributeName: 'opacity', values: '0;1;1;0', keyTimes: '0;.05;.95;1', dur: '1.4s', repeatCount: 'indefinite' }, 'h-loop')}
+                    ${anim('animateTransform', { attributeName: 'transform', type: 'translate', from: '0 0', to: '72 0', dur: '1.4s', repeatCount: 'indefinite' }, 'h-loop')}
+                </path>`)
+            };
+        }],
+        // Vision: a Gabor patch whose phase drifts.
+        ['Vision · A V1 receptive field', () => {
+            const id = `gb${uid++}`;
+            let stripes = '';
+            for (let k = -6; k <= 6; k++) {
+                stripes += `<rect x="${k * 6 - 1.6}" y="-30" width="3.2" height="60" fill="currentColor" stroke="none"/>`;
+            }
+            return {
+                w: 38, h: 38,
+                svg: svg(38, 38, `<g mask="url(#${id}m)"><g transform="translate(19 19) rotate(35)"><g>${stripes}
+                        ${anim('animateTransform', { attributeName: 'transform', type: 'translate', from: '0 0', to: '6 0', dur: '.7s', repeatCount: 'indefinite' }, 'h-loop')}
+                    </g></g></g><circle cx="19" cy="19" r="17.5" opacity=".35"/>`,
+                `<radialGradient id="${id}g"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+                 <mask id="${id}m"><circle cx="19" cy="19" r="18" fill="url(#${id}g)"/></mask>`)
+            };
+        }],
+        // Escher: the impossible triangle, which turns a third and lands unchanged.
+        ['Escher · The impossible triangle', () => {
+            const L = 5;
+            const u = 4.4;
+            const P = (x, y, z) => [(x - y) * 0.866 * u, ((x + y) * 0.5 - z) * u];
+            const tones = ['color-mix(in srgb, currentColor 100%, transparent)', 'color-mix(in srgb, currentColor 62%, var(--color-hero-bg))', 'color-mix(in srgb, currentColor 30%, var(--color-hero-bg))'];
+            let body = '';
+            const face = (pts, t) => {
+                body += `<polygon points="${pts.map(p => `${f(p[0])},${f(p[1])}`).join(' ')}" fill="${tones[t]}" stroke="${tones[t]}" stroke-width=".8"/>`;
+            };
+            const box = (x0, x1, y0, y1, z0, z1, faces) => {
+                if (faces.includes('t')) face([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], 0);
+                if (faces.includes('x')) face([P(x1, y0, z1), P(x1, y1, z1), P(x1, y1, z0), P(x1, y0, z0)], 1);
+                if (faces.includes('y')) face([P(x0, y1, z1), P(x1, y1, z1), P(x1, y1, z0), P(x0, y1, z0)], 2);
+            };
+            box(0, L, 0, 1, 0, 1, 'txy');
+            box(L - 1, L, 0, L, 0, 1, 'txy');
+            box(L - 1, L, L - 1, L, 0, L, 'txy');
+            box(0, 2, 0, 1, 0, 1, 'ty');
+            // Centroid of the figure in projected space, for a seamless 120° turn.
+            const c = P((L + 0.5) / 2 + 0.25, (L + 0.5) / 2 + 0.25, 0.5 + (L - 1) / 3);
+            const ox = 24 - c[0];
+            const oy = 24 - c[1];
+            return {
+                w: 48, h: 48,
+                svg: svg(48, 48, `<g transform="translate(${f(ox)} ${f(oy)})"><g>${body}
+                    ${anim('animateTransform', { attributeName: 'transform', type: 'rotate', from: `0 ${f(c[0])} ${f(c[1])}`, to: `120 ${f(c[0])} ${f(c[1])}`, dur: '1.1s', calcMode: 'spline', keySplines: '0.6 0 0.2 1', keyTimes: '0;1' }, 'h-in')}
+                </g></g>`)
+            };
+        }],
+        // Mondrian: a composition whose colours come in.
+        ['Mondrian · Composition with Red, Blue and Yellow', () => {
+            const block = (x, y, w, h, color, rest) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="currentColor" fill-opacity="${rest}" stroke="none">
+                ${anim('animate', { attributeName: 'fill', to: color, dur: '.35s', fill: 'freeze' }, 'h-in')}
+                ${anim('animate', { attributeName: 'fill-opacity', to: '.95', dur: '.35s', fill: 'freeze' }, 'h-in')}
+                ${anim('animate', { attributeName: 'fill', to: 'currentColor', dur: '.3s', fill: 'freeze' }, 'h-out')}
+                ${anim('animate', { attributeName: 'fill-opacity', to: rest, dur: '.3s', fill: 'freeze' }, 'h-out')}
+            </rect>`;
+            return {
+                w: 52, h: 52,
+                svg: svg(52, 52, `
+                    ${block(1, 1, 31, 31, '#d62f2f', '.32')}
+                    ${block(38, 38, 13, 13, '#1f4fa3', '.22')}
+                    ${block(1, 44, 13, 7, '#f2c230', '.14')}
+                    <g stroke-width="2.4" stroke-linecap="square">
+                        <rect x="1" y="1" width="50" height="50"/>
+                        <path d="M32 1V51M1 32H51M14 32V51M1 44H14M38 32V51M38 38H51"/>
+                    </g>`)
+            };
+        }],
+        // Leonardo: Vitruvian Man, who spreads into his second pose.
+        ['Leonardo · Vitruvian Man', () => {
+            const pose = (arms, legs) => `<path d="${arms}"/><path d="${legs}"/>`;
+            return {
+                w: 50, h: 52,
+                svg: svg(50, 52, `
+                    <circle cx="25" cy="27.5" r="22.5" opacity=".75"/>
+                    <rect x="6.5" y="10.5" width="37" height="37" opacity=".75"/>
+                    <g stroke-width="1.1">
+                        <circle cx="25" cy="14.5" r="3.2"/>
+                        <path d="M25 17.7V33"/>
+                        <g>${pose('M7 21.5H43', 'M25 33L21.5 47.5M25 33L28.5 47.5')}</g>
+                        <g opacity=".3">${pose('M4.5 14.5L25 22L45.5 14.5', 'M25 33L12 46M25 33L38 46')}
+                            ${anim('animate', { attributeName: 'opacity', values: '.3;1;1;.3', keyTimes: '0;.3;.7;1', dur: '1.6s' }, 'h-in')}
+                        </g>
+                    </g>`)
+            };
+        }],
+        // Euler's formula, by way of a rotating cube (8 − 12 + 6 = 2).
+        ['Euler · A cube: 8 − 12 + 6 = 2', () => {
+            const id = `cb${uid++}`;
+            return {
+                w: 46, h: 46,
+                svg: svg(46, 46, `<path id="${id}" d="" stroke-width="1.1"/>`),
+                init(root) {
+                    const path = root.querySelector(`#${id}`);
+                    const V = [-1, 1].flatMap(x => [-1, 1].flatMap(y => [-1, 1].map(z => [x, y, z])));
+                    const E = [];
+                    V.forEach((a, i) => V.forEach((b, j) => {
+                        if (j > i && a.filter((v, k) => v !== b[k]).length === 1) {
+                            E.push([i, j]);
+                        }
+                    }));
+                    let angle = 0.65;
+                    let raf = 0;
+                    const draw = () => {
+                        const tilt = -0.5;
+                        const pts = V.map(([x, y, z]) => {
+                            const x1 = x * Math.cos(angle) + z * Math.sin(angle);
+                            const z1 = -x * Math.sin(angle) + z * Math.cos(angle);
+                            const y1 = y * Math.cos(tilt) - z1 * Math.sin(tilt);
+                            return [23 + x1 * 12, 23 + y1 * 12];
+                        });
+                        path.setAttribute('d', E.map(([a, b]) => `M${f(pts[a][0])} ${f(pts[a][1])}L${f(pts[b][0])} ${f(pts[b][1])}`).join(''));
+                    };
+                    draw();
+                    let last = 0;
+                    const spin = t => {
+                        angle += Math.min(0.05, (t - (last || t)) / 1000 * 2.2);
+                        last = t;
+                        draw();
+                        raf = requestAnimationFrame(spin);
+                    };
+                    return {
+                        enter() {
+                            if (!raf) {
+                                last = 0;
+                                raf = requestAnimationFrame(spin);
+                            }
+                        },
+                        leave() {
+                            cancelAnimationFrame(raf);
+                            raf = 0;
+                        }
+                    };
+                }
+            };
+        }]
+    ];
+
+    // ---------- Build, measure and place ----------
+    function makeFragment(kind, content, caption) {
+        const el = document.createElement('div');
+        el.className = `ink-frag ink-${kind}`;
+        const art = document.createElement('div');
+        art.className = 'ink-art';
+        let hooks = null;
+        if (kind === 'drawing') {
+            const d = content();
+            art.innerHTML = d.svg;
+            if (d.init) {
+                hooks = d.init(art);
+            }
+        } else if (kind === 'math') {
+            art.innerHTML = toMathML(content);
+        } else {
+            art.textContent = content;
         }
-        return w;
+        const cap = document.createElement('span');
+        cap.className = 'ink-cap';
+        cap.textContent = caption;
+        el.append(art, cap);
+        el._hooks = hooks;
+        return el;
+    }
+
+    function play(el, entering) {
+        if (reduceMotion) {
+            return;
+        }
+        const svgEl = el.querySelector('svg');
+        if (svgEl && svgEl.unpauseAnimations) {
+            svgEl.unpauseAnimations();
+        }
+        el.querySelectorAll(entering ? '.h-in, .h-loop' : '.h-out').forEach(a => {
+            try {
+                a.beginElement();
+            } catch {
+                // SMIL not supported: the drawing simply stays still.
+            }
+        });
+        if (!entering) {
+            el.querySelectorAll('.h-loop').forEach(a => {
+                try {
+                    a.endElement();
+                } catch {
+                    // ignore
+                }
+            });
+        }
+        if (el._hooks) {
+            el._hooks[entering ? 'enter' : 'leave']();
+        }
     }
 
     function layout() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = hero.clientWidth;
-        height = hero.clientHeight;
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const color = getComputedStyle(hero).getPropertyValue('--color-hero-muted').trim();
-        const rgb = color.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
-        if (rgb) {
-            ink = rgb.slice(1).map(h => parseInt(h, 16)).join(', ');
+        const scan = layer.querySelector('.ink-scan');
+        layer.textContent = '';
+        if (scan) {
+            layer.appendChild(scan);
         }
-
+        layer.classList.remove('is-done', 'is-revealing');
+        const width = hero.clientWidth;
+        const height = hero.clientHeight;
         const small = width < 576;
-        const size = small ? 12 : 15;
-        const scale = small ? 0.72 : 0.95;
-        const nSketches = small ? 3 : 7;
-        const nTexts = small ? 4 : Math.max(6, Math.round(width / 105));
+        const nDrawings = small ? 3 : 7;
+        const nTexts = small ? 4 : Math.max(6, Math.round(width / 115));
         const nav = document.querySelector('.navbar');
         const topSafe = nav ? Math.max(0, nav.offsetHeight - hero.offsetTop) : 0;
 
-        // Candidate items.
-        const pending = shuffle([
-            ...shuffle(SKETCHES).slice(0, nSketches).map(([w, h, source, fn]) => ({
-                fn, source, scale, w: w * scale, h: h * scale, alpha: 0.15 + rand() * 0.04
-            })),
-            ...shuffle(TEXTS).map(([text, style, source]) => {
-                const item = {
-                    runs: style === 'g' ? [{ t: text, level: 0 }] : parseMath(text),
-                    style,
-                    source,
-                    size: size * (0.95 + rand() * 0.1),
-                    // Monospace reads heavier, so give it a little less ink.
-                    alpha: (style === 'c' ? 0.12 : 0.15) + rand() * 0.04
-                };
-                item.w = setText(item, false);
-                item.h = item.size;
-                return item;
-            }).slice(0, nTexts + 4)
+        const pool = shuffle([
+            ...shuffle(DRAWINGS).slice(0, nDrawings).map(([cap, fn]) => makeFragment('drawing', fn, cap)),
+            ...shuffle(TEXTS).slice(0, nTexts + 4).map(([kind, text, cap]) => makeFragment(kind, text, cap))
         ]);
+        pool.forEach(el => layer.appendChild(el));
+        const sizes = pool.map(el => [el.offsetWidth, el.offsetHeight]);
 
-        // Jittered grid: one item per free cell keeps spacing even.
-        const cols = small ? 3 : Math.max(4, Math.round(width / 210));
+        const cols = small ? 2 : Math.max(4, Math.round(width / 210));
         const rows = small ? 4 : 5;
         const cw = width / cols;
         const ch = (height - topSafe) / rows;
         const inCenter = (x, y, w, h) => {
-            const cx = (x + w / 2 - width / 2) / (width * (small ? 0.55 : 0.31));
-            const cy = (y + h / 2 - height / 2) / (height * (small ? 0.4 : 0.3));
+            const cx = (x + w / 2 - width / 2) / (width * (small ? 0.55 : 0.32));
+            const cy = (y + h / 2 - height / 2) / (height * (small ? 0.42 : 0.3));
             return cx * cx + cy * cy < 1;
         };
-        const cells = [];
+        const free = [];
         for (let r = 0; r < rows; r++) {
-            for (let c2 = 0; c2 < cols; c2++) {
-                cells.push([c2 * cw, topSafe + r * ch]);
+            for (let c = 0; c < cols; c++) {
+                free.push([c * cw, topSafe + r * ch]);
             }
         }
-        const free = shuffle(cells);
+        const cells = shuffle(free);
         const boxes = [];
         let texts = 0;
-        items = [];
-        for (const item of pending) {
-            if (!item.fn && texts >= nTexts) {
-                continue;
+        let drawings = 0;
+        pool.forEach((el, i) => {
+            const [w, h] = sizes[i];
+            const isDrawing = el.classList.contains('ink-drawing');
+            if ((isDrawing && drawings >= nDrawings) || (!isDrawing && texts >= nTexts)) {
+                el.remove();
+                return;
             }
-            for (let k = 0; k < free.length; k++) {
-                const [cx0, cy0] = free[k];
-                let placed = false;
-                for (let tries = 0; tries < 6 && !placed; tries++) {
-                    const x = Math.min(width - item.w - 12, Math.max(12, cx0 + rand() * Math.max(1, cw - item.w)));
-                    const y = Math.min(height - item.h - 14, Math.max(topSafe + 14, cy0 + rand() * Math.max(1, ch - item.h)));
-                    if (inCenter(x, y, item.w, item.h)) {
+            for (let k = 0; k < cells.length; k++) {
+                const [x0, y0] = cells[k];
+                for (let tries = 0; tries < 8; tries++) {
+                    const x = Math.min(width - w - 14, Math.max(14, x0 + rand() * Math.max(1, cw - w)));
+                    const y = Math.min(height - h - 14, Math.max(topSafe + 12, y0 + rand() * Math.max(1, ch - h)));
+                    if (inCenter(x, y, w, h)) {
                         continue;
                     }
-                    const box = [x - 14, y - 10, x + item.w + 14, y + item.h + 10];
+                    const box = [x - 18, y - 12, x + w + 18, y + h + 12];
                     if (boxes.some(o => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1])) {
                         continue;
                     }
                     boxes.push(box);
-                    item.x = x;
-                    item.top = y;
-                    item.start = (x + item.w / 2) / width;
-                    items.push(item);
-                    free.splice(k, 1);
-                    placed = true;
-                }
-                if (placed) {
-                    if (!item.fn) {
+                    cells.splice(k, 1);
+                    el.style.left = `${f(x)}px`;
+                    el.style.top = `${f(y)}px`;
+                    // When the scan line (from -15% to 110% of the width) passes the centre.
+                    const delay = SCAN_MS * ((x + w / 2) / width + 0.15) / 1.25;
+                    el.style.setProperty('--d', `${Math.round(delay)}ms`);
+                    if (x + w / 2 > width - 150) {
+                        el.classList.add('cap-right');
+                    } else if (x + w / 2 < 150) {
+                        el.classList.add('cap-left');
+                    }
+                    if (y + h > height - 46) {
+                        el.classList.add('cap-above');
+                    }
+                    if (isDrawing) {
+                        drawings++;
+                    } else {
                         texts++;
                     }
-                    break;
+                    el.dataset.placed = '1';
+                    return;
                 }
             }
-        }
-    }
-
-    function drawItem(item, alpha) {
-        ctx.globalAlpha = alpha;
-        if (item.fn) {
-            ctx.save();
-            ctx.translate(item.x, item.top);
-            ctx.scale(item.scale, item.scale);
-            ctx.lineWidth = 1.1 / item.scale;
-            item.fn(ctx);
-            ctx.restore();
-        } else {
-            setText(item, true);
-        }
-    }
-
-    // Sweep position s runs from -0.1 to 1.1 across the hero.
-    function draw(s) {
-        ctx.clearRect(0, 0, width, height);
-        ctx.fillStyle = `rgb(${ink})`;
-        ctx.strokeStyle = `rgb(${ink})`;
-        ctx.lineWidth = 1.1;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.textBaseline = 'alphabetic';
-
-        if (s < 1.1) {
-            const x = s * width;
-            const band = ctx.createLinearGradient(x - 90, 0, x + 6, 0);
-            band.addColorStop(0, `rgba(${ink}, 0)`);
-            band.addColorStop(0.85, `rgba(${ink}, 0.05)`);
-            band.addColorStop(1, `rgba(${ink}, 0.16)`);
-            ctx.globalAlpha = 1;
-            ctx.fillStyle = band;
-            ctx.fillRect(x - 90, 0, 96, height);
-            ctx.fillStyle = `rgb(${ink})`;
-        }
-
-        for (const item of items) {
-            const p = Math.min(1, Math.max(0, (s - item.start) / 0.12));
-            if (p <= 0) {
-                continue;
-            }
-            const eased = p * p * (3 - 2 * p);
-            // Freshly inked items glow briefly, then settle.
-            const glow = 1 + 1.6 * Math.max(0, 1 - (s - item.start) / 0.35) * eased;
-            drawItem(item, Math.min(0.6, item.alpha * eased * glow * (item === hovered ? 3 : 1)));
-        }
-
-        if (hovered) {
-            ctx.globalAlpha = 0.75;
-            ctx.font = `400 12px ${SANS}`;
-            const tw = ctx.measureText(hovered.source).width;
-            let tx = Math.min(width - tw - 10, Math.max(10, hovered.x + hovered.w / 2 - tw / 2));
-            let ty = hovered.top + hovered.h + 18;
-            if (ty > height - 8) {
-                ty = hovered.top - 10;
-            }
-            ctx.fillText(hovered.source, tx, ty);
-        }
-        ctx.globalAlpha = 1;
-    }
-
-    function play() {
-        const started = performance.now();
-        const frame = now => {
-            const t = Math.max(0, (now - started) / DURATION);
-            draw(-0.1 + t * 1.2);
-            if (t < 1) {
-                requestAnimationFrame(frame);
-            } else {
-                done = true;
-            }
-        };
-        requestAnimationFrame(frame);
+            el.remove();
+        });
+        pool.filter(el => el.dataset.placed).forEach(el => {
+            el.addEventListener('mouseenter', () => play(el, true));
+            el.addEventListener('mouseleave', () => play(el, false));
+            el.addEventListener('click', () => {
+                play(el, true);
+                clearTimeout(el._t);
+                el.classList.add('is-active');
+                el._t = setTimeout(() => {
+                    el.classList.remove('is-active');
+                    play(el, false);
+                }, 2200);
+            });
+        });
     }
 
     layout();
     if (reduceMotion) {
-        draw(2);
-        done = true;
+        layer.classList.add('is-done');
     } else {
-        play();
-    }
-
-    if (canHover) {
-        hero.addEventListener('mousemove', e => {
-            if (!done) {
-                return;
-            }
-            const r = hero.getBoundingClientRect();
-            const mx = e.clientX - r.left;
-            const my = e.clientY - r.top;
-            const hit = items.find(i => mx > i.x - 8 && mx < i.x + i.w + 8 && my > i.top - 8 && my < i.top + i.h + 8) || null;
-            if (hit !== hovered) {
-                hovered = hit;
-                draw(2);
-            }
-        });
-        hero.addEventListener('mouseleave', () => {
-            if (hovered) {
-                hovered = null;
-                draw(2);
-            }
-        });
+        layer.classList.add('is-revealing');
+        setTimeout(() => {
+            layer.classList.remove('is-revealing');
+            layer.classList.add('is-done');
+        }, SCAN_MS + 900);
     }
 
     let resizeTimer;
-    let lastWidth = width;
+    let lastWidth = hero.clientWidth;
     window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
@@ -509,9 +532,8 @@
                 return; // ignore mobile URL-bar height changes
             }
             lastWidth = hero.clientWidth;
-            hovered = null;
             layout();
-            draw(2);
+            layer.classList.add('is-done');
         }, 150);
     });
 })();

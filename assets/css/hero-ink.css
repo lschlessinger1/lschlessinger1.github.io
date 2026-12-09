@@ -1,0 +1,246 @@
+/* Hero ink layer: faint equations and drawings behind the name. */
+#hero-ink {
+    --ink-scale: 1.2;
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+    color: var(--color-hero-muted);
+    pointer-events: none;
+}
+
+.ink-frag {
+    --a: 0.2;
+    position: absolute;
+    opacity: 0;
+    line-height: 1;
+    white-space: nowrap;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.ink-art {
+    display: block;
+}
+
+.ink-art svg {
+    display: block;
+    overflow: visible;
+}
+
+/* Typography of the fragments. */
+.ink-math math {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 17px;
+}
+
+/* Use the text face's own italic rather than Unicode math italics, so every
+   glyph comes from one font on every platform. */
+.ink-math mi {
+    font-style: italic;
+    text-transform: none;
+}
+
+.ink-math mi.up,
+.ink-math mn {
+    font-style: normal;
+}
+
+.ink-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+}
+
+.ink-caps,
+.ink-mirror {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 15px;
+}
+
+.ink-caps {
+    letter-spacing: 0.16em;
+}
+
+.ink-mirror .ink-art {
+    font-style: italic;
+    transform: scaleX(-1);
+    transition: transform 0.7s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+.ink-code,
+.ink-caps {
+    --a: 0.17;
+}
+
+.ink-drawing {
+    --a: 0.22;
+}
+
+/* Hover caption: a small glass pill under (or above) the fragment. */
+.ink-cap {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    padding: 0.32rem 0.7rem;
+    transform: translate(-50%, -4px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    color: #eef4fa;
+    background: rgba(6, 18, 33, 0.72);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    font: 500 0.75rem/1.2 var(--font-sans);
+    letter-spacing: 0.01em;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+.cap-left .ink-cap {
+    left: 0;
+    transform: translate(0, -4px);
+}
+
+.cap-right .ink-cap {
+    right: 0;
+    left: auto;
+    transform: translate(0, -4px);
+}
+
+.cap-above .ink-cap {
+    top: auto;
+    bottom: calc(100% + 10px);
+    transform: translate(-50%, 4px);
+}
+
+/* Reveal: a scan line sweeps left to right and inks each fragment in. */
+.ink-scan {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -15%;
+    width: 110px;
+    opacity: 0;
+    background: linear-gradient(90deg, transparent, rgba(201, 219, 234, 0.05) 70%, rgba(201, 219, 234, 0.22) 98%, transparent);
+    pointer-events: none;
+}
+
+.is-revealing .ink-scan {
+    animation: ink-scan 2.4s linear forwards;
+}
+
+.is-revealing .ink-frag {
+    animation: ink-in 0.9s ease-out var(--d, 0ms) forwards;
+}
+
+.is-done .ink-frag {
+    opacity: var(--a);
+    pointer-events: auto;
+}
+
+.is-done .ink-frag:hover,
+.is-done .ink-frag.is-active {
+    z-index: 1;
+    opacity: 0.9;
+}
+
+.is-done .ink-frag:hover .ink-cap,
+.is-done .ink-frag.is-active .ink-cap {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.is-done .cap-left:hover .ink-cap,
+.is-done .cap-right:hover .ink-cap,
+.is-done .cap-left.is-active .ink-cap,
+.is-done .cap-right.is-active .ink-cap {
+    transform: translate(0, 0);
+}
+
+.is-done .ink-mirror:hover .ink-art,
+.is-done .ink-mirror.is-active .ink-art {
+    transform: scaleX(1);
+}
+
+/* Equations: a hairline underline draws in on hover. */
+.ink-math .ink-art,
+.ink-code .ink-art,
+.ink-caps .ink-art {
+    position: relative;
+    padding-bottom: 4px;
+}
+
+.ink-math .ink-art::after,
+.ink-code .ink-art::after,
+.ink-caps .ink-art::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    transform: scaleX(0);
+    transform-origin: left;
+    background: currentColor;
+    content: "";
+    transition: transform 0.5s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+.is-done .ink-frag:hover .ink-art::after,
+.is-done .ink-frag.is-active .ink-art::after {
+    transform: scaleX(1);
+}
+
+.ink-red {
+    transition: fill 0.3s ease;
+}
+
+.is-done .ink-frag:hover .ink-red,
+.is-done .ink-frag.is-active .ink-red {
+    fill: #f0656b;
+}
+
+@keyframes ink-scan {
+    0% { left: -15%; opacity: 1; }
+    90% { opacity: 1; }
+    100% { left: 110%; opacity: 0; }
+}
+
+@keyframes ink-in {
+    0% { opacity: 0; filter: blur(3px); }
+    35% { opacity: 0.75; filter: blur(0); }
+    100% { opacity: var(--a); filter: blur(0); }
+}
+
+/* Keep the name and tagline clear. */
+#hero-ink {
+    -webkit-mask-image: radial-gradient(ellipse 42% 34% at 50% 50%, transparent 35%, #000 100%);
+    mask-image: radial-gradient(ellipse 42% 34% at 50% 50%, transparent 35%, #000 100%);
+}
+
+@media (max-width: 767px) {
+    #hero-ink {
+        --ink-scale: 0.85;
+        -webkit-mask-image: radial-gradient(ellipse 70% 42% at 50% 50%, transparent 40%, #000 100%);
+        mask-image: radial-gradient(ellipse 70% 42% at 50% 50%, transparent 40%, #000 100%);
+    }
+
+    .ink-math math {
+        font-size: 14px;
+    }
+
+    .ink-code,
+    .ink-caps,
+    .ink-mirror {
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ink-frag,
+    .ink-cap,
+    .ink-mirror .ink-art,
+    .ink-art::after {
+        transition: none;
+    }
+}
