@@ -200,7 +200,7 @@
     const rand = (seed => () => {
         seed = (seed * 16807) % 2147483647;
         return (seed - 1) / 2147483646;
-    })(20231);
+    })(1 + Math.floor(Math.random() * 2147483645));
     const shuffle = list => list.map(v => [rand(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
 
     function layout() {
