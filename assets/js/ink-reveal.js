@@ -994,6 +994,8 @@
                     // When the scan line (from -15% to 110% of the width) passes the centre.
                     const delay = SCAN_MS * ((x + w / 2) / width + 0.15) / 1.25;
                     el.style.setProperty('--d', `${Math.round(delay)}ms`);
+                    // Parallax depth: drawings sit a little nearer than the text.
+                    el.style.setProperty('--z', f((isDrawing ? 0.8 : 0.35) + rand() * 0.5));
                     if (isDrawing) {
                         drawings++;
                     } else {
@@ -1021,6 +1023,30 @@
     }
 
     layout();
+
+    // The fragments drift a few pixels with the cursor, nearer ones further.
+    if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        let px = 0;
+        let py = 0;
+        let queued = false;
+        hero.addEventListener('pointermove', event => {
+            const box = hero.getBoundingClientRect();
+            px = (event.clientX - box.left) / box.width * 2 - 1;
+            py = (event.clientY - box.top) / box.height * 2 - 1;
+            if (!queued) {
+                queued = true;
+                requestAnimationFrame(() => {
+                    queued = false;
+                    layer.style.setProperty('--px', f(px));
+                    layer.style.setProperty('--py', f(py));
+                });
+            }
+        });
+        hero.addEventListener('pointerleave', () => {
+            layer.style.setProperty('--px', 0);
+            layer.style.setProperty('--py', 0);
+        });
+    }
     if (reduceMotion) {
         layer.classList.add('is-done');
     } else {

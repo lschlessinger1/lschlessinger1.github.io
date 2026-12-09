@@ -119,3 +119,27 @@
 .has-scan.is-scanning .scan-beam {animation:scan-sweep 2.2s cubic-bezier(.45,.05,.4,1) forwards}
 .has-scan .enlarge-image {z-index:3}
 @keyframes scan-sweep {0%{transform:translateX(0);opacity:1}92%{opacity:1}100%{transform:translateX(calc(100cqw + 90px));opacity:0}}
+
+/* Section headings: a short gold rule, drawn in when the heading comes into view. */
+:root {--color-rule:#d9a21b}
+@media (prefers-color-scheme:dark){:root{--color-rule:#f2c230}}
+#main-content section h2::after {display:block;width:2.4rem;height:3px;margin-top:.45em;border-radius:2px;background:var(--color-rule);content:"";transform-origin:left}
+#main-content section h2.rule-ready::after {transform:scaleX(0)}
+#main-content section h2.rule-drawn::after {transform:scaleX(1);transition:transform .7s cubic-bezier(.6,0,.2,1) .15s}
+
+/* Links: the underline is drawn as two layers, a hairline and a bolder line that sweeps in from the left on hover. */
+#about-section a,.collection-action {--ul-y:100%;text-decoration:none;background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-size:0 2px,100% 1px;background-position:0 var(--ul-y),0 var(--ul-y);transition:background-size .35s cubic-bezier(.6,0,.2,1),color .2s ease}
+.collection-action {--ul-y:calc(50% + .78em)}
+#about-section a:hover,#about-section a:focus-visible,.collection-action:hover,.collection-action:focus-visible {background-size:100% 2px,100% 1px}
+
+/* The nav highlight is one pill that glides to the active section. */
+.navbar-nav.has-pill {position:relative}
+.nav-pill {position:absolute;top:0;left:0;z-index:0;border-radius:.35rem;background:rgba(255,255,255,.08);opacity:0;pointer-events:none;list-style:none;transition:transform .45s cubic-bezier(.3,.7,.2,1),width .45s cubic-bezier(.3,.7,.2,1),height .45s ease,opacity .3s ease}
+.navbar-nav.has-pill .nav-item {position:relative;z-index:1}
+.navbar-nav.has-pill .nav-link.active {background:transparent}
+.navbar-nav.has-pill .nav-link.active:hover {background:rgba(255,255,255,.08)}
+
+/* Contact icons lift and take the link colour on hover. */
+.social-link {transition:transform .25s cubic-bezier(.2,.7,.2,1),color .2s ease,background-color .2s ease}
+.social-link:hover,.social-link:focus-visible {transform:translateY(-3px);color:var(--color-link)}
+@media (prefers-reduced-motion:reduce){.social-link:hover,.social-link:focus-visible{transform:none}#about-section a,.collection-action{transition:none}}

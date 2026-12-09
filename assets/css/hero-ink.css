@@ -16,7 +16,8 @@
     opacity: 0;
     line-height: 1;
     white-space: nowrap;
-    transition: opacity 0.35s ease, transform 0.35s ease;
+    transform: translate3d(calc(var(--px, 0) * var(--z, 0.5) * -12px), calc(var(--py, 0) * var(--z, 0.5) * -8px), 0);
+    transition: opacity 0.35s ease, transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .ink-art {

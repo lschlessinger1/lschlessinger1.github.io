@@ -1,4 +1,5 @@
 // Small touches of motion below the hero:
+// - a gold rule draws under each section heading, and the nav highlight glides,
 // - sections rise and fade in once as they scroll into view,
 // - the kernel tree on the Automated model search cards draws itself,
 // - a scan line inks in the letters on the Vesuvius scroll image,
@@ -32,6 +33,60 @@
         section.classList.add('reveal-on-scroll');
         sectionObserver.observe(section);
     });
+
+    // ---------- A gold rule draws under each section heading ----------
+    const headingObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('rule-drawn');
+                headingObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 1 });
+    document.querySelectorAll('#main-content section h2').forEach(h2 => {
+        h2.classList.add('rule-ready');
+        headingObserver.observe(h2);
+    });
+
+    // ---------- The nav highlight glides between sections ----------
+    const nav = document.querySelector('.navbar-nav');
+    if (nav) {
+        const links = [...nav.querySelectorAll('.nav-link')];
+        const pill = document.createElement('li');
+        pill.className = 'nav-pill';
+        pill.setAttribute('aria-hidden', 'true');
+        nav.prepend(pill);
+        nav.classList.add('has-pill');
+        let placed = false;
+        const move = () => {
+            const active = links.find(link => link.classList.contains('active'));
+            if (!active || !active.offsetWidth) {
+                pill.style.opacity = '0';
+                return;
+            }
+            if (!placed) {
+                pill.style.transition = 'none';
+            }
+            const item = active.parentElement;
+            pill.style.width = `${item.offsetWidth}px`;
+            pill.style.height = `${item.offsetHeight}px`;
+            pill.style.transform = `translate(${item.offsetLeft}px, ${item.offsetTop}px)`;
+            pill.style.opacity = '1';
+            if (!placed) {
+                pill.getBoundingClientRect();
+                pill.style.transition = '';
+                placed = true;
+            }
+        };
+        const watcher = new MutationObserver(move);
+        links.forEach(link => watcher.observe(link, { attributes: true, attributeFilter: ['class'] }));
+        window.addEventListener('resize', move);
+        document.getElementById('navbarCollapse')?.addEventListener('shown.bs.collapse', () => {
+            placed = false;
+            move();
+        });
+        move();
+    }
 
     // ---------- The model-search tree draws itself ----------
     // A vector copy of kernel_encoding_example.png (same 708×783 canvas), so it
