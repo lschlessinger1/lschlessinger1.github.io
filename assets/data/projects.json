@@ -1,7 +1,7 @@
 [
   {
     "title": "Occlusion and video prediction",
-    "description": "Simple experiments for creating occlusions in PyBullet and testing video prediction models like PredRNN.",
+    "description": "Experiments that create occlusions in PyBullet and test video prediction models like PredRNN.",
     "imgSrc": "assets/img/occlusion_eval.png",
     "imgAlt": "Ground-truth and PredRNN-predicted frames of a ball passing behind an occluder",
     "link": "https://github.com/lschlessinger1/occlusion-eval",
@@ -13,7 +13,7 @@
   },
   {
     "title": "Math problem classification",
-    "description": "A model to classify the category of a math problem. A fine-tuned version of bert-base-uncased on a subset of the MATH dataset.",
+    "description": "A BERT model fine-tuned on the MATH dataset to classify a problem's topic.",
     "imgSrc": "assets/img/math_prob_classification.png",
     "imgAlt": "Math problem classification",
     "link": "https://huggingface.co/lschlessinger/bert-finetuned-math-prob-classification",
@@ -31,7 +31,7 @@
   },
   {
     "title": "USATT Rating Analyzer",
-    "description": "A Gradio web app that helps analyze USA Table Tennis (USATT) tournament and league results by providing basic statistics and performance visualizations over time.",
+    "description": "A Gradio app that charts USA Table Tennis tournament and league results over time.",
     "imgSrc": "assets/img/usatt_rating_analyzer_demo.png",
     "imgAlt": "USATT rating over time from the rating analyzer",
     "link": "https://lschlessinger-usatt-rating-analyzer.hf.space",
@@ -43,7 +43,7 @@
   },
   {
     "title": "Chocolate ratings visualization",
-    "description": "A D3 visualization of artisanal chocolate companies and ratings using expert review data from the Manhattan Chocolate Society.",
+    "description": "A D3 visualization of artisanal chocolate makers, rated by the Manhattan Chocolate Society.",
     "imgSrc": "assets/img/choco_viz.png",
     "imgAlt": "Chocolate bars grouped by cocoa content, drawn as stacks of chocolate pieces with average ratings",
     "link": "https://louschlessinger.com/Chocolate-Rating-Visualization/main.html",
@@ -55,7 +55,7 @@
   },
   {
     "title": "Reddit community detection",
-    "description": "A survey of community detection algorithms on Reddit data, based on the paper 'Detection and Analysis of Subreddit Communities'.",
+    "description": "A survey of community detection algorithms on Reddit data.",
     "imgSrc": "assets/img/reddit_comm_detection.png",
     "imgAlt": "Reddit communities",
     "link": "https://github.com/lschlessinger1/reddit-community-detection",
@@ -65,7 +65,7 @@
   },
   {
     "title": "Algorithm implementations",
-    "description": "A collection of algorithms implemented in various languages, covering topics from machine learning to multi-agent systems, including AdaBoost, neural networks, and the auction algorithm.",
+    "description": "A collection of algorithm implementations, from AdaBoost and neural networks to the auction algorithm.",
     "imgSrc": "assets/img/algorithms.svg",
     "imgAlt": "Perceptron illustration: weighted inputs combined into an output",
     "link": "https://github.com/lschlessinger1/Algorithms",
@@ -75,7 +75,7 @@
   },
   {
     "title": "Bayesian stock price prediction",
-    "description": "An evaluation of stock price prediction algorithms using analyst ratings.",
+    "description": "An evaluation of Bayesian stock price prediction from analyst ratings.",
     "imgSrc": "assets/img/stocks-figure.jpg",
     "imgAlt": "Dow 30 stock prices from October 2017 to March 2018, colored by mean analyst rating",
     "link": "https://github.com/lschlessinger1/Bayesian-Stock-Price-Prediction",
@@ -87,7 +87,7 @@
   },
   {
     "title": "U.S. election cartogram",
-    "description": "A D3 cartogram of U.S. presidential elections ranging from 1940 to 2016.",
+    "description": "A D3 cartogram of U.S. presidential elections from 1940 to 2016.",
     "imgSrc": "assets/img/electoral_map.png",
     "imgAlt": "Electoral map cartogram",
     "link": "https://louschlessinger.com/electoral-map/main.html",
@@ -99,7 +99,7 @@
   },
   {
     "title": "Income prediction",
-    "description": "An evaluation of several machine learning methods applied to the Adult Data Set to predict income.",
+    "description": "An evaluation of several machine learning methods for predicting income from census data.",
     "imgSrc": "assets/img/income.png",
     "imgAlt": "Heatmap of the share of 1994 U.S. census adults earning over $50K by education and age, peaking at 86% for professional and doctoral degree holders aged 45 to 54",
     "link": "https://github.com/lschlessinger1/Income-Prediction",
@@ -111,7 +111,7 @@
   },
   {
     "title": "Global terrorism clustering with Spark",
-    "description": "A visualization of k-means clustering on terrorist attack locations using PySpark. Dataset contains 170,000+ terrorist attacks worldwide from 1970 to 2016.",
+    "description": "A PySpark k-means clustering of 170,000+ terrorist attack locations from 1970 to 2016.",
     "imgSrc": "assets/img/gtd_img.png",
     "imgAlt": "World map of k-means clusters of terrorist attack locations",
     "link": "https://github.com/lschlessinger1/Global-Terrorism-Database-K-Means",
@@ -123,7 +123,7 @@
   },
   {
     "title": "Image quilting",
-    "description": "An implementation of 'Image Quilting for Texture Synthesis and Transfer' (Efros & Freeman, 2001).",
+    "description": "An implementation of Efros and Freeman's image quilting for texture synthesis and transfer.",
     "imgSrc": "assets/img/image_quilting.png",
     "imgAlt": "Source textures beside larger textures synthesized with image quilting",
     "link": "https://github.com/lschlessinger1/image-quilting",
@@ -135,7 +135,7 @@
   },
   {
     "title": "Procedural terrain generation",
-    "description": "A WebGL rendering implementation of a terrain generator based on a 3D-projected terrain map. Uses the Diamond Square Algorithm to procedurally generate terrain.",
+    "description": "A WebGL terrain generator using the Diamond Square algorithm.",
     "imgSrc": "assets/img/fractal_terrain_img.png",
     "imgAlt": "Procedurally generated terrain",
     "link": "https://louschlessinger.com/fractalTerrainGeneration/main.html",
@@ -147,7 +147,7 @@
   },
   {
     "title": "TraffickCam for Android",
-    "description": "An app to help combat sex trafficking by allowing users to upload photos of hotel rooms they stay in. Developed for the Media and Machines Lab at Washington University in St. Louis.",
+    "description": "An Android app, built at WashU's Media and Machines Lab, where travelers upload hotel-room photos to fight sex trafficking.",
     "imgSrc": "assets/img/traffickcam_main_activity.png",
     "imgAlt": "Traffickcam main activity screenshot",
     "link": "https://play.google.com/store/apps/details?id=com.exchangeinitiative.traffickcam",
@@ -160,7 +160,7 @@
   },
   {
     "title": "SnackHack",
-    "description": "A web service and Android app that leverages Twitter's Geolocation API and WashU network data to provide real-time information on restaurant crowd levels on campus.",
+    "description": "A web service and Android app showing live crowd levels at WashU dining spots from Twitter and campus network data.",
     "imgSrc": "assets/img/snackhack.jpg",
     "imgAlt": "Snackhack dashboard",
     "link": "https://devpost.com/software/snackhack",
