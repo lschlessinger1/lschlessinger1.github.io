@@ -142,3 +142,41 @@
 .social-link {transition:transform .25s cubic-bezier(.2,.7,.2,1),color .2s ease,background-color .2s ease}
 .social-link:hover,.social-link:focus-visible {transform:translateY(-3px);color:var(--color-link)}
 @media (prefers-reduced-motion:reduce){.social-link:hover,.social-link:focus-visible{transform:none}#about-section a,.collection-action{transition:none}}
+
+/* Selected work: three large cards. Research and Projects: compact rows listing everything. */
+@media(min-width:992px){.featured-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.featured-body h3{font-size:1.35rem}}
+.work-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}
+.work-row {display:grid;grid-template-columns:136px minmax(0,1fr);gap:18px;align-items:start;padding:16px;background:var(--color-card-bg);border:1px solid var(--color-card-border);border-radius:12px;transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s ease}
+.work-row-media {display:block;position:relative;width:136px;height:92px;overflow:hidden;border-radius:8px;background:#fff;border:1px solid var(--color-card-border)}
+.work-row-media img {display:block;width:100%;height:100%;object-fit:contain;padding:6px;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.work-row-media.result-fill img,.work-row-media.result-scroll img {object-fit:cover;padding:0}
+.work-row-media .enlarge-image {display:none}
+.work-row-body {display:flex;flex-direction:column;min-width:0}
+.work-row-body h3 {font-size:1.05rem;font-weight:700;line-height:1.3;margin:0 0 6px;color:var(--color-section-text);text-wrap:balance}
+.work-year {display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;background:var(--color-card-media);color:var(--color-muted);font-size:.78rem;font-weight:600;letter-spacing:.02em;vertical-align:2px}
+.work-row-description {font-size:.94rem;line-height:1.55;color:var(--color-card-text);margin:0 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.work-row .collection-action {min-height:36px;font-size:.9rem}
+.work-row:hover,.work-row:focus-within {transform:translateY(-2px);box-shadow:0 12px 28px -14px rgba(15,39,66,.25)}
+.work-row:hover .work-row-media img {transform:scale(1.04)}
+@media (prefers-color-scheme:dark){.work-row:hover,.work-row:focus-within{box-shadow:0 14px 32px -14px rgba(0,0,0,.6)}}
+@media (prefers-reduced-motion:reduce){.work-row,.work-row-media img{transition:none}.work-row:hover,.work-row:hover .work-row-media img{transform:none}}
+@media(max-width:991px){.work-list{grid-template-columns:1fr}}
+@media(max-width:575px){.work-row{grid-template-columns:96px minmax(0,1fr);gap:14px;padding:12px}.work-row-media{width:96px;height:68px}}
+
+/* Badges, project groups and larger row thumbnails. */
+.work-row-body h3,.work-row-body h4 {font-size:1.05rem;font-weight:700;line-height:1.3;margin:0 0 6px;color:var(--color-section-text);text-wrap:balance}
+.work-meta {display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.work-meta .work-year {margin-left:0;vertical-align:0}
+.work-award,.work-tag {display:inline-block;padding:1px 8px;border-radius:999px;font-size:.78rem;font-weight:600;letter-spacing:.02em}
+.work-award {background:rgba(200,149,46,.16);color:#8a6414}
+.work-tag {background:rgba(31,58,95,.1);color:#1f3a5f}
+@media (prefers-color-scheme:dark){.work-award{background:rgba(200,149,46,.22);color:#e6c27a}.work-tag{background:rgba(159,179,200,.18);color:#c7d4e3}}
+.work-row-description {-webkit-line-clamp:3}
+.work-row {grid-template-columns:176px minmax(0,1fr)}
+.work-row-media {width:176px;height:118px}
+.work-row-media img {padding:4px}
+.work-groups {display:flex;flex-direction:column;gap:36px}
+.work-group-heading {font-size:1.15rem;font-weight:700;margin:0 0 14px;color:var(--color-section-text);display:flex;align-items:baseline;gap:10px}
+.work-group-years {font-size:.9rem;font-weight:600;color:var(--color-muted)}
+@media(max-width:575px){.work-row{grid-template-columns:112px minmax(0,1fr)}.work-row-media{width:112px;height:78px}}
+@media (max-width:575.98px){.work-row-description{-webkit-line-clamp:unset;display:block;overflow:visible}}

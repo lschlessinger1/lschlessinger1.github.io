@@ -57,7 +57,7 @@ function isValid(item) {
     return Boolean(item && item.title && item.description && item.imgSrc && item.link && item.linkText);
 }
 
-function renderMedia(item, featured) {
+function renderMedia(item, prefix) {
     const title = escapeHtml(item.title);
     const alt = escapeHtml(item.imgAlt || item.title);
     const src = attrUrl(item.imgSrc);
@@ -70,21 +70,57 @@ function renderMedia(item, featured) {
     const source = webp && fs.existsSync(path.join(ROOT, webp))
         ? `<source srcset="${attrUrl(webp)}" type="image/webp">` : '';
     const visual = `<picture>${source}<img src="${attrUrl(thumbnail)}" alt="${alt}" width="600" height="340" loading="lazy" decoding="async" sizes="${SIZES}"></picture>`;
-    return `<a class="${featured ? 'featured' : 'collection'}-media result-image ${escapeHtml(item.imageClass || '')}" href="${src}" data-image data-title="${title}" data-alt="${alt}" aria-label="Enlarge image: ${title}">${visual}<span class="enlarge-image" aria-hidden="true">Enlarge</span></a>`;
+    return `<a class="${prefix}-media result-image ${escapeHtml(item.imageClass || '')}" href="${src}" data-image data-title="${title}" data-alt="${alt}" aria-label="Enlarge image: ${title}">${visual}<span class="enlarge-image" aria-hidden="true">Enlarge</span></a>`;
 }
 
-function renderCard(item, featured = false) {
-    const prefix = featured ? 'featured' : 'collection';
-    const content = featured ? item.featured : item;
-    const id = !featured && item.id ? ` id="${escapeHtml(item.id)}"` : '';
-    return `<article class="${prefix}-card"${id}>
-    ${renderMedia(item, featured)}
-    <div class="${prefix}-body">
+// Selected work: a large card with its own featured description.
+function renderFeatured(item) {
+    return `<article class="featured-card">
+    ${renderMedia(item, 'featured')}
+    <div class="featured-body">
         <h3>${escapeHtml(item.title)}</h3>
-        <p class="${prefix}-description">${escapeHtml(content.description)}</p>
-        <a class="${prefix}-action" href="${attrUrl(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(content.linkText)}<span class="visually-hidden">: ${escapeHtml(item.title)} (opens in a new tab)</span></a>
+        <p class="featured-description">${escapeHtml(item.featured.description)}</p>
+        <a class="featured-action" href="${attrUrl(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.featured.linkText)}<span class="visually-hidden">: ${escapeHtml(item.title)} (opens in a new tab)</span></a>
     </div>
 </article>`;
+}
+
+// Research and Projects: a compact row for every work, with its year.
+function renderRow(item, level = 3) {
+    const id = item.id ? ` id="${escapeHtml(item.id)}"` : '';
+    const badges = [
+        item.year ? `<span class="work-year">${escapeHtml(item.year)}</span>` : '',
+        item.award ? `<span class="work-award">${escapeHtml(item.award)}</span>` : '',
+        item.featured ? '<span class="work-tag">Featured</span>' : ''
+    ].join('');
+    return `<article class="work-row"${id}>
+    ${renderMedia(item, 'work-row')}
+    <div class="work-row-body">
+        <h${level}>${escapeHtml(item.title)}</h${level}>
+        <div class="work-meta">${badges}</div>
+        <p class="work-row-description">${escapeHtml(item.description)}</p>
+        <a class="collection-action" href="${attrUrl(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.linkText)}<span class="visually-hidden">: ${escapeHtml(item.title)} (opens in a new tab)</span></a>
+    </div>
+</article>`;
+}
+
+// Projects split into recent work and earlier (student-era) work.
+const RECENT_SINCE = 2020;
+function renderProjectGroups(items) {
+    const groups = [
+        ['Recent', items.filter(item => item.year >= RECENT_SINCE)],
+        ['Earlier', items.filter(item => !(item.year >= RECENT_SINCE))]
+    ].filter(([, group]) => group.length);
+    return groups.map(([label, group]) => {
+        const years = group.map(item => item.year).filter(Boolean);
+        const span = years.length ? ` <span class="work-group-years">${Math.min(...years)}–${Math.max(...years)}</span>` : '';
+        return `<div class="work-group">
+    <h3 class="work-group-heading">${label}${span}</h3>
+    <div class="work-list">
+${indent(group.map(item => renderRow(item, 4)).join('\n'), 8)}
+    </div>
+</div>`;
+    }).join('\n');
 }
 
 // Map a work's link to a schema.org type: papers (.pdf) -> ScholarlyArticle,
@@ -106,6 +142,7 @@ function renderWorksJsonLd(items) {
         description: item.description,
         url: item.link,
         image: SITE + item.imgSrc,
+        ...(item.year ? { dateCreated: String(item.year) } : {}),
         author: { '@id': PERSON_ID }
     }));
     // Escape "<" so nothing in the data can break out of the <script> element.
@@ -209,7 +246,8 @@ function main() {
         if (skipped > 0) {
             console.warn(`Skipped ${skipped} invalid ${type} entr${skipped === 1 ? 'y' : 'ies'} (missing required fields)`);
         }
-        const rendered = data.filter(isValid).map(item => renderCard(item)).join('\n');
+        const valid = data.filter(isValid);
+        const rendered = type === 'projects' ? renderProjectGroups(valid) : valid.map(item => renderRow(item)).join('\n');
         html = inject(html, type, rendered, eol);
         allWorks.push(...data);
         llmsSections.push({ heading: type[0].toUpperCase() + type.slice(1), items: data });
@@ -219,7 +257,8 @@ function main() {
     if (ids.some(id => !/^[a-z][a-z0-9-]*$/.test(id || '')) || new Set(ids).size !== ids.length) {
         throw new Error('Each work needs a unique, stable, lowercase id');
     }
-    html = inject(html, 'selected', allWorks.filter(item => item.featured).map(item => renderCard(item, true)).join('\n'), eol);
+    const featured = allWorks.filter(item => item.featured).sort((a, b) => (a.featured.rank ?? 99) - (b.featured.rank ?? 99));
+    html = inject(html, 'selected', featured.map(renderFeatured).join('\n'), eol);
     html = inject(html, 'works-jsonld', renderWorksJsonLd(allWorks), eol, 8);
 
     fs.writeFileSync(INDEX, html);

@@ -1,7 +1,7 @@
 [
   {
     "title": "Vesuvius: patch aggregation",
-    "description": "A report on patch aggregation methods in ink detection for the Vesuvius Challenge. Awarded August, 2024 Progress Prize.",
+    "description": "A report comparing how overlapping patch predictions are blended for ink detection.",
     "imgSrc": "assets/img/patch-figure.png",
     "imgAlt": "CT slices, ink labels and predictions with averaging and Hanning patch aggregation",
     "link": "https://github.com/lschlessinger1/vesuvius-patch-agg-analysis",
@@ -9,11 +9,18 @@
     "id": "vesuvius-patch-aggregation",
     "schemaType": "Report",
     "thumbnailSrc": "assets/img/patch-figure-thumbnail.webp",
-    "imageClass": "result-fill"
+    "imageClass": "result-fill",
+    "year": 2024,
+    "featured": {
+      "rank": 2,
+      "description": "A report comparing how overlapping patch predictions are blended for ink detection. Awarded the August 2024 Vesuvius Challenge Progress Prize.",
+      "linkText": "Read the report"
+    },
+    "award": "Progress Prize"
   },
   {
     "title": "Vesuvius: ink detection",
-    "description": "A method to detect ink in carbonized micro-CT scans of the Herculaneum Papyri. Awarded runner-up in the 2023 Grand Prize.",
+    "description": "A method to detect ink in carbonized micro-CT scans of the Herculaneum Papyri.",
     "imgSrc": "assets/img/scroll.png",
     "thumbnailSrc": "assets/img/scroll-thumbnail.webp",
     "imgAlt": "Scroll ink prediction",
@@ -22,41 +29,49 @@
     "imageClass": "result-scroll",
     "featured": {
       "description": "I led the runner-up team in the 2023 Vesuvius Challenge, detecting ink in micro-CT scans of carbonized papyri.",
-      "linkText": "Explore the submission"
+      "linkText": "Explore the submission",
+      "rank": 1
     },
-    "id": "vesuvius-ink-detection"
+    "id": "vesuvius-ink-detection",
+    "year": 2023,
+    "award": "Grand Prize runner-up"
   },
   {
     "title": "Vesuvius: scroll geometry",
-    "description": "A topological and geometric analysis comparing and contrasting scrolls and fragments from the Vesuvius Challenge to better understand domain differences.",
+    "description": "A topological and geometric analysis of how Vesuvius scrolls differ from fragments.",
     "imgSrc": "assets/img/curvature-preview.png",
     "imgAlt": "Scroll curvature",
     "link": "https://github.com/lschlessinger1/vesuvius-topogeo",
     "linkText": "View on GitHub",
     "id": "vesuvius-scroll-geometry",
     "thumbnailSrc": "assets/img/curvature-preview-thumbnail.webp",
-    "imageClass": "result-fill"
+    "imageClass": "result-fill",
+    "year": 2023
   },
   {
     "title": "Automated model search",
-    "description": "Combines Bayesian optimization and genetic programming to search compositional kernels for Gaussian processes. Presented at the NeurIPS 2019 Meta-Learning workshop.",
+    "description": "A method combining Bayesian optimization and genetic programming to search Gaussian process kernels.",
     "imgSrc": "assets/img/kernel_encoding_example.png",
     "imgAlt": "Compositional kernel encoding",
     "link": "https://meta-learn.github.io/2019/papers/metalearn2019-schlessinger.pdf",
     "linkText": "View paper",
     "featured": {
       "description": "Combining Bayesian optimization and genetic programming to search for machine learning models. Presented at the NeurIPS 2019 Meta-Learning workshop.",
-      "linkText": "Read the paper"
+      "linkText": "Read the paper",
+      "rank": 3
     },
-    "id": "automated-model-search"
+    "id": "automated-model-search",
+    "year": 2019,
+    "award": "NeurIPS Meta-Learning workshop"
   },
   {
     "title": "Evolutionary kernel search",
-    "description": "Automated kernel search using evolutionary algorithms. Master's project, Washington University in St. Louis, May 2019.",
+    "description": "My WashU master's project, an automated kernel search with evolutionary algorithms.",
     "imgSrc": "assets/img/kernel_tree.png",
     "imgAlt": "Kernel tree",
     "link": "https://github.com/lschlessinger1/MS-project/blob/master/reports/defense/report/project_report.pdf",
     "linkText": "View paper",
-    "id": "evolutionary-kernel-search"
+    "id": "evolutionary-kernel-search",
+    "year": 2019
   }
 ]
