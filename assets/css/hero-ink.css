@@ -180,10 +180,11 @@
     fill: #f0656b;
 }
 
+/* Animate a transform, not left, so the sweep never counts as layout shift. */
 @keyframes ink-scan {
-    0% { left: -15%; opacity: 1; }
+    0% { transform: translateX(0); opacity: 1; }
     90% { opacity: 1; }
-    100% { left: 110%; opacity: 0; }
+    100% { transform: translateX(125vw); opacity: 0; }
 }
 
 @keyframes ink-in {

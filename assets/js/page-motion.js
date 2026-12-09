@@ -1,6 +1,7 @@
 // Small touches of motion below the hero:
 // - sections rise and fade in once as they scroll into view,
 // - the kernel tree on the Automated model search cards draws itself,
+// - a scan line inks in the letters on the Vesuvius scroll image,
 // - a ping-pong ball bounces across the footer (click the © line for another).
 // Everything is skipped when the visitor prefers reduced motion.
 (() => {
@@ -122,6 +123,29 @@
         media.classList.add('has-tree-draw');
         media.appendChild(svg);
         treeObserver.observe(svg);
+    });
+
+    // ---------- Vesuvius: a scan line inks in the letters ----------
+    // The scroll image starts as dark, unread papyrus. When it comes into view
+    // a scan line sweeps across it and the detected ink appears behind it.
+    const scanObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                requestAnimationFrame(() => requestAnimationFrame(() => entry.target.classList.add('is-scanning')));
+                scanObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.55 });
+    document.querySelectorAll('.result-scroll').forEach(media => {
+        const cover = document.createElement('span');
+        cover.className = 'scan-cover';
+        cover.setAttribute('aria-hidden', 'true');
+        const beam = document.createElement('span');
+        beam.className = 'scan-beam';
+        beam.setAttribute('aria-hidden', 'true');
+        media.classList.add('has-scan');
+        media.append(cover, beam);
+        scanObserver.observe(media);
     });
 
     // ---------- Ping-pong easter egg ----------

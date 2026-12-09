@@ -109,3 +109,13 @@
 .pong-ball {width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3e0,#f7932e 55%,#d96d10)}
 .pong-shadow {width:12px;height:3px;margin:-1.5px 0 0 -6px;border-radius:50%;background:rgba(0,0,0,.6);filter:blur(1px)}
 @media (prefers-reduced-motion:reduce){.featured-card,.collection-card,.featured-media img,.collection-media img{transition:none}.featured-card:hover,.collection-card:hover{transform:none}.featured-card:hover img,.collection-card:hover img{transform:none}}
+
+/* Vesuvius: a scan line sweeps the scroll and inks in the letters. */
+.has-scan {position:relative;overflow:hidden;container-type:inline-size}
+.has-scan .scan-cover,.has-scan .scan-beam {position:absolute;top:0;bottom:0;pointer-events:none}
+.scan-cover {left:0;right:0;z-index:1;background:rgba(8,8,8,.9);clip-path:inset(0 0 0 0)}
+.scan-beam {left:0;z-index:2;width:90px;margin-left:-90px;opacity:0;background:linear-gradient(90deg,transparent,rgba(242,194,48,.08) 60%,rgba(255,214,102,.4) 96%,rgba(255,240,200,.75) 98%,transparent);mix-blend-mode:screen}
+.has-scan.is-scanning .scan-cover {clip-path:inset(0 0 0 100%);transition:clip-path 2.2s cubic-bezier(.45,.05,.4,1)}
+.has-scan.is-scanning .scan-beam {animation:scan-sweep 2.2s cubic-bezier(.45,.05,.4,1) forwards}
+.has-scan .enlarge-image {z-index:3}
+@keyframes scan-sweep {0%{transform:translateX(0);opacity:1}92%{opacity:1}100%{transform:translateX(calc(100cqw + 90px));opacity:0}}
