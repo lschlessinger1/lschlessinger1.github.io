@@ -9,12 +9,6 @@
     "id": "vesuvius-patch-aggregation",
     "schemaType": "Report",
     "thumbnailSrc": "assets/img/patch-figure-thumbnail.webp",
-    "thumbnailCrop": [
-      482,
-      292,
-      612,
-      434
-    ],
     "imageClass": "result-fill"
   },
   {
@@ -41,12 +35,6 @@
     "linkText": "View on GitHub",
     "id": "vesuvius-scroll-geometry",
     "thumbnailSrc": "assets/img/curvature-preview-thumbnail.webp",
-    "thumbnailCrop": [
-      330,
-      52,
-      375,
-      253
-    ],
     "imageClass": "result-fill"
   },
   {

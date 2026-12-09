@@ -50,12 +50,6 @@
     "linkText": "View on Google Play Store",
     "id": "traffickcam-android",
     "thumbnailSrc": "assets/img/traffickcam_main_activity-thumbnail.webp",
-    "thumbnailCrop": [
-      0,
-      75,
-      1080,
-      730
-    ],
     "imageClass": "result-fill"
   },
   {
