@@ -115,7 +115,7 @@
     "title": "Income prediction",
     "description": "An evaluation of several machine learning methods applied to the Adult Data Set to predict income.",
     "imgSrc": "assets/img/income.png",
-    "imgAlt": "Accuracy versus training time for ridge, decision tree and Gaussian process income classifiers",
+    "imgAlt": "Heatmap of the share of 1994 U.S. census adults earning over $50K by education and age, peaking at 86% for professional and doctoral degree holders aged 45 to 54",
     "link": "https://github.com/lschlessinger1/Income-Prediction",
     "linkText": "View on GitHub",
     "id": "income-prediction",
