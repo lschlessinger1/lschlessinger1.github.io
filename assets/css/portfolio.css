@@ -35,11 +35,11 @@
 
 /* One section-heading scale, including the compact introduction and contact. */
 #main-content h2 {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(2rem, 3.4vw, 3rem);
+    font-family: var(--font-sans);
+    font-size: clamp(1.9rem, 3.2vw, 2.75rem);
     font-weight: 700;
     line-height: 1.15;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.025em;
     margin: 0 0 16px;
     padding: 0;
     color: var(--color-section-text);
@@ -63,7 +63,7 @@
 #image-viewer {width:min(1200px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--color-card-border);border-radius:14px;background:var(--color-card-bg);color:var(--color-section-text)}
 #image-viewer::backdrop {background:rgba(7,21,37,.8)}
 .viewer-header {display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 20px;border-bottom:1px solid var(--color-card-border)}
-.viewer-header h2 {font:700 1.2rem/1.3 "Segoe UI",system-ui,sans-serif;letter-spacing:normal;margin:0}
+.viewer-header h2 {font:700 1.2rem/1.3 var(--font-sans);letter-spacing:normal;margin:0}
 #image-viewer button {min-height:44px;min-width:44px;border:1px solid var(--color-card-border);border-radius:6px;background:var(--color-card-bg);color:var(--color-section-text);padding:8px 12px;font-weight:600}
 .image-viewport {height:65dvh;max-height:700px;overflow:auto;background:#e8edf2;padding:16px;overscroll-behavior:contain}
 #viewer-image {display:block;width:auto;height:auto;max-width:none;max-height:none;margin:auto;background:#fff}

@@ -1,23 +1,33 @@
+/* Fonts: Inter variable (SIL OFL 1.1, see assets/fonts/Inter-LICENSE.txt) */
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("../fonts/inter-latin-wght.woff2") format("woff2");
+}
+
 /* Theme */
 :root {
+    --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     color-scheme: light;
     --nav-height: 64px;
-    --color-hero-bg: #2d5f9a;
+    --color-hero-bg: #0f2742;
     --color-hero-text: #fff;
     --color-hero-muted: #c9dbea;
     --color-accent: #8ed1fc;
-    --color-section-bg: #fbfaf7;
+    --color-section-bg: #fbfbfa;
     --color-section-text: #172331;
     --color-muted: #4b5c6d;
-    --color-research-bg: #edf3f8;
-    --color-projects-bg: #f9f7f7;
-    --color-projects-text: #000;
-    --color-contact-bg: #dbe2ef;
+    --color-research-bg: #eff3f7;
+    --color-projects-bg: var(--color-section-bg);
+    --color-projects-text: var(--color-section-text);
+    --color-contact-bg: var(--color-research-bg);
     --color-footer-bg: #0b1f36;
     --color-footer-text: #d7e3ee;
     --color-card-bg: #fff;
-    --color-card-border: #d5e0e8;
-    --color-card-media: #f4f7f9;
+    --color-card-border: #dbe3ea;
+    --color-card-media: #fff;
     --color-card-text: #435466;
     --color-project-card-bg: #fff;
     --color-project-card-text: #6c757d;
@@ -35,17 +45,17 @@
 @media (prefers-color-scheme: dark) {
     :root {
         color-scheme: dark;
-        --color-hero-bg: #1e3a5f;
+        --color-hero-bg: #132b48;
         --color-hero-text: #f0f0f0;
         --color-hero-muted: #bfd1e0;
         --color-accent: #9bd7ff;
         --color-section-bg: #101826;
         --color-section-text: #e5edf5;
         --color-muted: #b6c4d1;
-        --color-research-bg: #152235;
-        --color-projects-bg: #1a1a2e;
-        --color-projects-text: #e5e7eb;
-        --color-contact-bg: #1e293b;
+        --color-research-bg: #142030;
+        --color-projects-bg: var(--color-section-bg);
+        --color-projects-text: var(--color-section-text);
+        --color-contact-bg: var(--color-research-bg);
         --color-footer-bg: #07111f;
         --color-footer-text: #b8c8d6;
         --color-card-bg: #1c2c3f;
@@ -76,14 +86,16 @@ body {
     margin-bottom: 60px;
     background: var(--color-section-bg);
     color: var(--color-section-text);
-    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
     text-rendering: optimizeLegibility;
 }
 
 h1,
-h2 {
-    font-family: Georgia, "Times New Roman", serif;
-    letter-spacing: -0.035em;
+h2,
+h3 {
+    font-family: var(--font-sans);
+    letter-spacing: -0.02em;
 }
 
 :where(main[id], section[id], article[id]) {
@@ -148,13 +160,13 @@ h2 {
 
 #full-name {
     padding: 10px 0;
-    font-family: inherit;
-    font-weight: bold;
-    letter-spacing: normal;
+    font-weight: 750;
+    letter-spacing: -0.03em;
 }
 
 #tagline {
-    font-weight: bolder;
+    color: var(--color-hero-muted);
+    font-weight: 400;
 }
 
 #about,
