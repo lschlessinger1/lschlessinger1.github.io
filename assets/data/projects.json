@@ -31,17 +31,12 @@
     "title": "USATT Rating Analyzer",
     "description": "A Gradio web app that helps analyze USA Table Tennis (USATT) tournament and league results by providing basic statistics and performance visualizations over time.",
     "imgSrc": "assets/img/usatt_rating_analyzer_demo.png",
-    "imgAlt": "USATT table tennis rating history chart",
+    "imgAlt": "USATT rating over time from the rating analyzer",
     "link": "https://lschlessinger-usatt-rating-analyzer.hf.space",
     "linkText": "View Project",
     "id": "usatt-rating-analyzer",
-    "thumbnailCrop": [
-      0,
-      75,
-      565,
-      370
-    ],
-    "thumbnailSrc": "assets/img/usatt_rating_analyzer_demo-thumbnail.webp"
+    "thumbnailSrc": "assets/img/usatt_rating_analyzer_demo-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "TraffickCam for Android",
@@ -61,7 +56,9 @@
     "imgAlt": "Snackhack dashboard",
     "link": "https://devpost.com/software/snackhack",
     "linkText": "View Project",
-    "id": "snackhack"
+    "id": "snackhack",
+    "thumbnailSrc": "assets/img/snackhack-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "Chocolate ratings visualization",
@@ -96,10 +93,12 @@
     "title": "Bayesian stock price prediction",
     "description": "An evaluation of stock price prediction algorithms using analyst ratings.",
     "imgSrc": "assets/img/stocks-figure.jpg",
-    "imgAlt": "Model accuracy comparison from the stock prediction report",
+    "imgAlt": "Beta prior distributions built from analyst ratings for the Dow 30 stocks",
     "link": "https://github.com/lschlessinger1/Bayesian-Stock-Price-Prediction",
     "linkText": "View on GitHub",
-    "id": "bayesian-stock-prediction"
+    "id": "bayesian-stock-prediction",
+    "thumbnailSrc": "assets/img/stocks-figure-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "U.S. election cartogram",
@@ -116,10 +115,12 @@
     "title": "Income prediction",
     "description": "An evaluation of several machine learning methods applied to the Adult Data Set to predict income.",
     "imgSrc": "assets/img/income.png",
-    "imgAlt": "Correlation matrix of adult dataset",
+    "imgAlt": "Top features predicting income above $50K from a decision tree",
     "link": "https://github.com/lschlessinger1/Income-Prediction",
     "linkText": "View on GitHub",
-    "id": "income-prediction"
+    "id": "income-prediction",
+    "thumbnailSrc": "assets/img/income-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "Global terrorism clustering with Spark",
