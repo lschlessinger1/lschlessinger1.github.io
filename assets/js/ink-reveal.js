@@ -1,5 +1,6 @@
-// Hero "ink reveal": faint Greek letters emerge from scan noise once on load,
-// a nod to detecting ink in the Herculaneum scrolls. Purely decorative.
+// Hero "ink reveal": a sparse scatter of equations and papyrus fragments
+// emerges faintly from scan noise once on load. A nod to the Vesuvius
+// ink-detection work and to math, physics and computer science. Decorative.
 (() => {
     'use strict';
 
@@ -9,9 +10,33 @@
         return;
     }
 
-    // Title of a Philodemus work recovered at Herculaneum, written as
-    // continuous capitals like the papyri.
-    const TEXT = 'ΦΙΛΟΔΗΜΟΥΠΕΡΙΚΑΚΙΩΝΚΑΙΤΩΝΑΝΤΙΚΕΙΜΕΝΩΝΑΡΕΤΩΝΚΑΙΤΩΝΕΝΟΙΣΕΙΣΙΚΑΙΠΕΡΙΑ';
+    // [text, style]: g = Greek papyrus capitals, m = math/physics, c = code.
+    // Each nods to a book or idea Lou loves: Herculaneum papyri, Gödel,
+    // Escher, Bach, Feynman, Hardy and Ramanujan, Riemann, Pearl, GPs ...
+    const FRAGMENTS = [
+        ['ΦΙΛΟΔΗΜΟΥ', 'g'], ['ΠΕΡΙ ΚΑΚΙΩΝ', 'g'], ['ΚΑΙ ΤΩΝ ΑΝΤΙΚΕΙΜΕΝΩΝ', 'g'],
+        ['MI → MIU → MU ?', 'c'],
+        ['G ↔ ¬Prov(⌜G⌝)', 'm'],
+        ['1729 = 1³ + 12³ = 9³ + 10³', 'm'],
+        ['ζ(s) = Σ 1/nˢ', 'm'],
+        ['e^(iπ) + 1 = 0', 'm'],
+        ['Σ 1/n² = π²/6', 'm'],
+        ['χ = V − E + F', 'm'],
+        ['δS = 0', 'm'],
+        ['iℏ ∂ψ/∂t = Ĥψ', 'm'],
+        ['∫ e^(iS/ℏ) 𝒟x', 'm'],
+        ['E = mc²', 'm'],
+        ['Δx Δp ≥ ℏ/2', 'm'],
+        ['S = A/4', 'm'],
+        ['B ∝ M³ᐟ⁴', 'm'],
+        ['xₙ₊₁ = r xₙ(1 − xₙ)', 'm'],
+        ['f ~ GP(m, k)', 'c'],
+        ['P(y | do(x))', 'c'],
+        ['θ ← θ − η∇L', 'c'],
+        ['softmax(QKᵀ/√d)V', 'c'],
+        ['λx. x', 'c'],
+        ['O(n log n)', 'c']
+    ];
     const DURATION = 2400;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const ctx = canvas.getContext('2d');
@@ -40,41 +65,50 @@
             ink = rgb.slice(1).map(h => parseInt(h, 16)).join(', ');
         }
 
-        // Lay letters out in papyrus-like columns.
-        const size = width < 576 ? 15 : 20;
-        const lineHeight = size * 1.45;
-        const advance = size * 0.82;
-        const columnCount = Math.max(2, Math.round(width / 360));
-        const gutter = size * 2.5;
-        const margin = size * 1.5;
-        const columnWidth = (width - margin * 2 - gutter * (columnCount - 1)) / columnCount;
-        const perLine = Math.max(4, Math.floor(columnWidth / advance));
-        const lines = Math.floor((height - margin * 2) / lineHeight);
-        let k = 0;
-
+        // Scatter fragments, keeping clear of the centered name and of each other.
+        const small = width < 576;
+        const base = small ? 12 : 16;
+        const count = small ? 6 : Math.min(FRAGMENTS.length, Math.round(width / 70));
+        const order = FRAGMENTS.map(f => [rand(), f]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+        const nav = document.querySelector('.navbar');
+        const topSafe = nav ? Math.max(0, nav.offsetHeight - hero.offsetTop) : 0;
+        const boxes = [];
         glyphs = [];
-        for (let c = 0; c < columnCount; c++) {
-            const x0 = margin + c * (columnWidth + gutter);
-            for (let l = 0; l < lines; l++) {
-                const y = margin + (l + 0.8) * lineHeight;
-                for (let i = 0; i < perLine; i++, k++) {
-                    const ch = TEXT[k % TEXT.length];
-                    const visible = rand();
-                    if (visible < 0.12) {
-                        continue; // lost ink
-                    }
-                    const x = x0 + i * advance + (rand() - 0.5) * 1.5;
-                    glyphs.push({
-                        ch,
-                        x,
-                        y: y + (rand() - 0.5) * 1.5,
-                        alpha: 0.05 + visible * 0.11,
-                        start: (x / width) * 0.55 + rand() * 0.35
-                    });
+        for (const [text, style] of order) {
+            if (glyphs.length >= count) {
+                break;
+            }
+            const size = base * (0.85 + rand() * 0.5);
+            const family = style === 'c'
+                ? 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+                : 'Georgia, "Times New Roman", serif';
+            const font = `${style === 'm' ? 'italic ' : ''}400 ${size.toFixed(1)}px ${family}`;
+            ctx.font = font;
+            const w = ctx.measureText(text).width;
+            for (let tries = 0; tries < 40; tries++) {
+                const x = 12 + rand() * Math.max(1, width - w - 24);
+                const y = topSafe + size + 18 + rand() * Math.max(1, height - topSafe - size - 30);
+                const cx = (x + w / 2 - width / 2) / (width * (small ? 0.55 : 0.3));
+                const cy = (y - size / 2 - height / 2) / (height * (small ? 0.4 : 0.3));
+                if (cx * cx + cy * cy < 1) {
+                    continue; // behind the name
                 }
+                const box = [x - 16, y - size - 10, x + w + 16, y + 10];
+                if (boxes.some(o => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1])) {
+                    continue;
+                }
+                boxes.push(box);
+                glyphs.push({
+                    ch: text,
+                    font,
+                    x,
+                    y,
+                    alpha: 0.1 + rand() * 0.08,
+                    start: (x / width) * 0.4 + rand() * 0.4
+                });
+                break;
             }
         }
-        ctx.font = `500 ${size}px Georgia, "Times New Roman", serif`;
         ctx.textBaseline = 'alphabetic';
 
         noiseFrames = [];
@@ -106,18 +140,19 @@
         ctx.clearRect(0, 0, width, height);
 
         if (noiseFrames.length && t < 1) {
-            ctx.globalAlpha = 0.09 * (1 - t);
+            ctx.globalAlpha = 0.06 * (1 - t);
             ctx.imageSmoothingEnabled = false;
             ctx.drawImage(noiseFrames[Math.floor(t * 40) % noiseFrames.length], 0, 0, width, height);
         }
 
         for (const g of glyphs) {
-            const p = Math.min(1, Math.max(0, (t - g.start) / 0.3));
+            const p = Math.min(1, Math.max(0, (t - g.start) / 0.35));
             if (p <= 0) {
                 continue;
             }
             const eased = p * p * (3 - 2 * p);
             ctx.globalAlpha = g.alpha * eased;
+            ctx.font = g.font;
             ctx.fillStyle = `rgb(${ink})`;
             ctx.fillText(g.ch, g.x, g.y);
         }
