@@ -6,8 +6,8 @@ const sharp = require('sharp');
 const root = path.resolve(__dirname, '..');
 
 async function main() {
-    const projects = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/projects.json'), 'utf8'));
-    for (const item of projects.filter(item => item.thumbnailCrop)) {
+    const items = ['projects', 'research'].flatMap(name => JSON.parse(fs.readFileSync(path.join(root, `assets/data/${name}.json`), 'utf8')));
+    for (const item of items.filter(item => item.thumbnailCrop)) {
         const [left, top, width, height] = item.thumbnailCrop;
         await sharp(path.join(root, item.imgSrc))
             .extract({ left, top, width, height })

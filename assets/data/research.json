@@ -7,7 +7,15 @@
     "link": "https://github.com/lschlessinger1/vesuvius-patch-agg-analysis",
     "linkText": "View on GitHub",
     "id": "vesuvius-patch-aggregation",
-    "schemaType": "Report"
+    "schemaType": "Report",
+    "thumbnailSrc": "assets/img/patch-figure-thumbnail.webp",
+    "thumbnailCrop": [
+      482,
+      292,
+      612,
+      434
+    ],
+    "imageClass": "result-fill"
   },
   {
     "title": "Vesuvius: ink detection",
@@ -31,7 +39,15 @@
     "imgAlt": "Scroll curvature",
     "link": "https://github.com/lschlessinger1/vesuvius-topogeo",
     "linkText": "View on GitHub",
-    "id": "vesuvius-scroll-geometry"
+    "id": "vesuvius-scroll-geometry",
+    "thumbnailSrc": "assets/img/curvature-preview-thumbnail.webp",
+    "thumbnailCrop": [
+      330,
+      52,
+      375,
+      253
+    ],
+    "imageClass": "result-fill"
   },
   {
     "title": "Automated model search",

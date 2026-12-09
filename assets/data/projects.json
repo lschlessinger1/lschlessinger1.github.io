@@ -15,7 +15,15 @@
     "imgAlt": "Math problem classification",
     "link": "https://huggingface.co/lschlessinger/bert-finetuned-math-prob-classification",
     "linkText": "View on Hugging Face",
-    "id": "math-problem-classification"
+    "id": "math-problem-classification",
+    "thumbnailSrc": "assets/img/math_prob_classification-thumbnail.webp",
+    "thumbnailCrop": [
+      0,
+      48,
+      756,
+      504
+    ],
+    "imageClass": "result-fill"
   },
   {
     "title": "USATT Rating Analyzer",
@@ -40,7 +48,15 @@
     "imgAlt": "Traffickcam main activity screenshot",
     "link": "https://play.google.com/store/apps/details?id=com.exchangeinitiative.traffickcam",
     "linkText": "View on Google Play Store",
-    "id": "traffickcam-android"
+    "id": "traffickcam-android",
+    "thumbnailSrc": "assets/img/traffickcam_main_activity-thumbnail.webp",
+    "thumbnailCrop": [
+      0,
+      75,
+      1080,
+      730
+    ],
+    "imageClass": "result-fill"
   },
   {
     "title": "SnackHack",
