@@ -1,6 +1,7 @@
 /* Hero ink layer: faint equations and drawings behind the name. */
 #hero-ink {
     --ink-scale: 1.2;
+    --ink-accent: #f2c230;
     position: absolute;
     z-index: -1;
     inset: 0;
@@ -64,7 +65,6 @@
 .ink-mirror .ink-art {
     font-style: italic;
     transform: scaleX(-1);
-    transition: transform 0.7s cubic-bezier(0.6, 0, 0.2, 1);
 }
 
 .ink-code,
@@ -74,44 +74,6 @@
 
 .ink-drawing {
     --a: 0.22;
-}
-
-/* Hover caption: a small glass pill under (or above) the fragment. */
-.ink-cap {
-    position: absolute;
-    top: calc(100% + 10px);
-    left: 50%;
-    padding: 0.32rem 0.7rem;
-    transform: translate(-50%, -4px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 999px;
-    color: #eef4fa;
-    background: rgba(6, 18, 33, 0.72);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-    font: 500 0.75rem/1.2 var(--font-sans);
-    letter-spacing: 0.01em;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.25s ease, transform 0.25s ease;
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-}
-
-.cap-left .ink-cap {
-    left: 0;
-    transform: translate(0, -4px);
-}
-
-.cap-right .ink-cap {
-    right: 0;
-    left: auto;
-    transform: translate(0, -4px);
-}
-
-.cap-above .ink-cap {
-    top: auto;
-    bottom: calc(100% + 10px);
-    transform: translate(-50%, 4px);
 }
 
 /* Reveal: a scan line sweeps left to right and inks each fragment in. */
@@ -145,50 +107,36 @@
     opacity: 0.9;
 }
 
-.is-done .ink-frag:hover .ink-cap,
-.is-done .ink-frag.is-active .ink-cap {
-    opacity: 1;
-    transform: translate(-50%, 0);
+/* Equations and inscriptions dissolve into an animation of the idea. */
+.ink-art {
+    transition: opacity 0.3s ease, filter 0.3s ease;
 }
 
-.is-done .cap-left:hover .ink-cap,
-.is-done .cap-right:hover .ink-cap,
-.is-done .cap-left.is-active .ink-cap,
-.is-done .cap-right.is-active .ink-cap {
-    transform: translate(0, 0);
-}
-
-.is-done .ink-mirror:hover .ink-art,
-.is-done .ink-mirror.is-active .ink-art {
-    transform: scaleX(1);
-}
-
-/* Equations: a hairline underline draws in on hover. */
-.ink-math .ink-art,
-.ink-code .ink-art,
-.ink-caps .ink-art {
-    position: relative;
-    padding-bottom: 4px;
-}
-
-.ink-math .ink-art::after,
-.ink-code .ink-art::after,
-.ink-caps .ink-art::after {
+.ink-demo {
     position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 1px;
-    transform: scaleX(0);
-    transform-origin: left;
-    background: currentColor;
-    content: "";
-    transition: transform 0.5s cubic-bezier(0.6, 0, 0.2, 1);
+    top: 50%;
+    left: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+    transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+    pointer-events: none;
 }
 
-.is-done .ink-frag:hover .ink-art::after,
-.is-done .ink-frag.is-active .ink-art::after {
-    transform: scaleX(1);
+.ink-demo svg {
+    display: block;
+    overflow: visible;
+}
+
+.is-done .has-demo:hover .ink-art,
+.is-done .has-demo.is-active .ink-art {
+    opacity: 0;
+    filter: blur(2px);
+}
+
+.is-done .has-demo:hover .ink-demo,
+.is-done .has-demo.is-active .ink-demo {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
 }
 
 .ink-red {
@@ -196,7 +144,39 @@
 }
 
 .is-done .ink-frag:hover .ink-red,
-.is-done .ink-frag.is-active .ink-red {
+.is-done .ink-frag.is-active /* Equations and inscriptions dissolve into an animation of the idea. */
+.ink-art {
+    transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+.ink-demo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+    transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+    pointer-events: none;
+}
+
+.ink-demo svg {
+    display: block;
+    overflow: visible;
+}
+
+.is-done .has-demo:hover .ink-art,
+.is-done .has-demo.is-active .ink-art {
+    opacity: 0;
+    filter: blur(2px);
+}
+
+.is-done .has-demo:hover .ink-demo,
+.is-done .has-demo.is-active .ink-demo {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.ink-red {
     fill: #f0656b;
 }
 
@@ -238,9 +218,8 @@
 
 @media (prefers-reduced-motion: reduce) {
     .ink-frag,
-    .ink-cap,
-    .ink-mirror .ink-art,
-    .ink-art::after {
+    .ink-art,
+    .ink-demo {
         transition: none;
     }
 }
