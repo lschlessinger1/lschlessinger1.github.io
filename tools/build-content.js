@@ -86,17 +86,41 @@ function renderFeatured(item) {
 }
 
 // Research and Projects: a compact row for every work, with its year.
-function renderRow(item) {
+function renderRow(item, level = 3) {
     const id = item.id ? ` id="${escapeHtml(item.id)}"` : '';
-    const year = item.year ? `<span class="work-year">${escapeHtml(item.year)}</span>` : '';
+    const badges = [
+        item.year ? `<span class="work-year">${escapeHtml(item.year)}</span>` : '',
+        item.award ? `<span class="work-award">${escapeHtml(item.award)}</span>` : '',
+        item.featured ? '<span class="work-tag">Featured</span>' : ''
+    ].join('');
     return `<article class="work-row"${id}>
     ${renderMedia(item, 'work-row')}
     <div class="work-row-body">
-        <h3>${escapeHtml(item.title)}${year}</h3>
+        <h${level}>${escapeHtml(item.title)}</h${level}>
+        <div class="work-meta">${badges}</div>
         <p class="work-row-description">${escapeHtml(item.description)}</p>
         <a class="collection-action" href="${attrUrl(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.linkText)}<span class="visually-hidden">: ${escapeHtml(item.title)} (opens in a new tab)</span></a>
     </div>
 </article>`;
+}
+
+// Projects split into recent work and earlier (student-era) work.
+const RECENT_SINCE = 2020;
+function renderProjectGroups(items) {
+    const groups = [
+        ['Recent', items.filter(item => item.year >= RECENT_SINCE)],
+        ['Earlier', items.filter(item => !(item.year >= RECENT_SINCE))]
+    ].filter(([, group]) => group.length);
+    return groups.map(([label, group]) => {
+        const years = group.map(item => item.year).filter(Boolean);
+        const span = years.length ? ` <span class="work-group-years">${Math.min(...years)}–${Math.max(...years)}</span>` : '';
+        return `<div class="work-group">
+    <h3 class="work-group-heading">${label}${span}</h3>
+    <div class="work-list">
+${indent(group.map(item => renderRow(item, 4)).join('\n'), 8)}
+    </div>
+</div>`;
+    }).join('\n');
 }
 
 // Map a work's link to a schema.org type: papers (.pdf) -> ScholarlyArticle,
@@ -222,7 +246,8 @@ function main() {
         if (skipped > 0) {
             console.warn(`Skipped ${skipped} invalid ${type} entr${skipped === 1 ? 'y' : 'ies'} (missing required fields)`);
         }
-        const rendered = data.filter(isValid).map(renderRow).join('\n');
+        const valid = data.filter(isValid);
+        const rendered = type === 'projects' ? renderProjectGroups(valid) : valid.map(item => renderRow(item)).join('\n');
         html = inject(html, type, rendered, eol);
         allWorks.push(...data);
         llmsSections.push({ heading: type[0].toUpperCase() + type.slice(1), items: data });

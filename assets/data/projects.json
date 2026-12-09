@@ -167,6 +167,7 @@
     "id": "snackhack",
     "thumbnailSrc": "assets/img/snackhack-thumbnail.webp",
     "imageClass": "result-fill",
-    "year": 2014
+    "year": 2014,
+    "award": "Hackathon winner"
   }
 ]
