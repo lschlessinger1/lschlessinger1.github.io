@@ -9,7 +9,13 @@
     "id": "vesuvius-patch-aggregation",
     "schemaType": "Report",
     "thumbnailSrc": "assets/img/patch-figure-thumbnail.webp",
-    "imageClass": "result-fill"
+    "imageClass": "result-fill",
+    "year": 2024,
+    "featured": {
+      "rank": 2,
+      "description": "A report comparing how overlapping patch predictions are blended for ink detection. Awarded the August 2024 Vesuvius Challenge Progress Prize.",
+      "linkText": "Read the report"
+    }
   },
   {
     "title": "Vesuvius: ink detection",
@@ -22,9 +28,11 @@
     "imageClass": "result-scroll",
     "featured": {
       "description": "I led the runner-up team in the 2023 Vesuvius Challenge, detecting ink in micro-CT scans of carbonized papyri.",
-      "linkText": "Explore the submission"
+      "linkText": "Explore the submission",
+      "rank": 1
     },
-    "id": "vesuvius-ink-detection"
+    "id": "vesuvius-ink-detection",
+    "year": 2023
   },
   {
     "title": "Vesuvius: scroll geometry",
@@ -35,7 +43,8 @@
     "linkText": "View on GitHub",
     "id": "vesuvius-scroll-geometry",
     "thumbnailSrc": "assets/img/curvature-preview-thumbnail.webp",
-    "imageClass": "result-fill"
+    "imageClass": "result-fill",
+    "year": 2023
   },
   {
     "title": "Automated model search",
@@ -46,9 +55,11 @@
     "linkText": "View paper",
     "featured": {
       "description": "Combining Bayesian optimization and genetic programming to search for machine learning models. Presented at the NeurIPS 2019 Meta-Learning workshop.",
-      "linkText": "Read the paper"
+      "linkText": "Read the paper",
+      "rank": 3
     },
-    "id": "automated-model-search"
+    "id": "automated-model-search",
+    "year": 2019
   },
   {
     "title": "Evolutionary kernel search",
@@ -57,6 +68,7 @@
     "imgAlt": "Kernel tree",
     "link": "https://github.com/lschlessinger1/MS-project/blob/master/reports/defense/report/project_report.pdf",
     "linkText": "View paper",
-    "id": "evolutionary-kernel-search"
+    "id": "evolutionary-kernel-search",
+    "year": 2019
   }
 ]

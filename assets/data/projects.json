@@ -8,7 +8,8 @@
     "linkText": "View on GitHub",
     "id": "occlusion-video-prediction",
     "thumbnailSrc": "assets/img/occlusion_eval-thumbnail.webp",
-    "imageClass": "result-fill"
+    "imageClass": "result-fill",
+    "year": 2025
   },
   {
     "title": "Math problem classification",
@@ -25,7 +26,8 @@
       756,
       504
     ],
-    "imageClass": "result-fill"
+    "imageClass": "result-fill",
+    "year": 2022
   },
   {
     "title": "USATT Rating Analyzer",
@@ -36,29 +38,8 @@
     "linkText": "View Project",
     "id": "usatt-rating-analyzer",
     "thumbnailSrc": "assets/img/usatt_rating_analyzer_demo-thumbnail.webp",
-    "imageClass": "result-fill"
-  },
-  {
-    "title": "TraffickCam for Android",
-    "description": "An app to help combat sex trafficking by allowing users to upload photos of hotel rooms they stay in. Developed for the Media and Machines Lab at Washington University in St. Louis.",
-    "imgSrc": "assets/img/traffickcam_main_activity.png",
-    "imgAlt": "Traffickcam main activity screenshot",
-    "link": "https://play.google.com/store/apps/details?id=com.exchangeinitiative.traffickcam",
-    "linkText": "View on Google Play Store",
-    "id": "traffickcam-android",
-    "thumbnailSrc": "assets/img/traffickcam_main_activity-thumbnail.webp",
-    "imageClass": "result-fill"
-  },
-  {
-    "title": "SnackHack",
-    "description": "A web service and Android app that leverages Twitter's Geolocation API and WashU network data to provide real-time information on restaurant crowd levels on campus.",
-    "imgSrc": "assets/img/snackhack.jpg",
-    "imgAlt": "Snackhack dashboard",
-    "link": "https://devpost.com/software/snackhack",
-    "linkText": "View Project",
-    "id": "snackhack",
-    "thumbnailSrc": "assets/img/snackhack-thumbnail.webp",
-    "imageClass": "result-fill"
+    "imageClass": "result-fill",
+    "year": 2022
   },
   {
     "title": "Chocolate ratings visualization",
@@ -69,7 +50,8 @@
     "linkText": "View Project",
     "id": "chocolate-ratings",
     "thumbnailSrc": "assets/img/choco_viz-thumbnail.webp",
-    "imageClass": "result-fill"
+    "imageClass": "result-fill",
+    "year": 2018
   },
   {
     "title": "Reddit community detection",
@@ -78,7 +60,8 @@
     "imgAlt": "Reddit communities",
     "link": "https://github.com/lschlessinger1/reddit-community-detection",
     "linkText": "View on GitHub",
-    "id": "reddit-community-detection"
+    "id": "reddit-community-detection",
+    "year": 2018
   },
   {
     "title": "Algorithm implementations",
@@ -87,7 +70,8 @@
     "imgAlt": "Perceptron illustration: weighted inputs combined into an output",
     "link": "https://github.com/lschlessinger1/Algorithms",
     "linkText": "View on GitHub",
-    "id": "algorithm-implementations"
+    "id": "algorithm-implementations",
+    "year": 2018
   },
   {
     "title": "Bayesian stock price prediction",
@@ -98,7 +82,8 @@
     "linkText": "View on GitHub",
     "id": "bayesian-stock-prediction",
     "thumbnailSrc": "assets/img/stocks-figure-thumbnail.webp",
-    "imageClass": "result-fill"
+    "imageClass": "result-fill",
+    "year": 2018
   },
   {
     "title": "U.S. election cartogram",
@@ -109,7 +94,8 @@
     "linkText": "View Project",
     "id": "election-cartogram",
     "thumbnailSrc": "assets/img/electoral_map-thumbnail.webp",
-    "imageClass": "result-fill"
+    "imageClass": "result-fill",
+    "year": 2018
   },
   {
     "title": "Income prediction",
@@ -120,7 +106,8 @@
     "linkText": "View on GitHub",
     "id": "income-prediction",
     "thumbnailSrc": "assets/img/income-thumbnail.webp",
-    "imageClass": "result-fill"
+    "imageClass": "result-fill",
+    "year": 2018
   },
   {
     "title": "Global terrorism clustering with Spark",
@@ -131,18 +118,8 @@
     "linkText": "View on GitHub",
     "id": "terrorism-clustering",
     "thumbnailSrc": "assets/img/gtd_img-thumbnail.webp",
-    "imageClass": "result-fill"
-  },
-  {
-    "title": "Procedural terrain generation",
-    "description": "A WebGL rendering implementation of a terrain generator based on a 3D-projected terrain map. Uses the Diamond Square Algorithm to procedurally generate terrain.",
-    "imgSrc": "assets/img/fractal_terrain_img.png",
-    "imgAlt": "Procedurally generated terrain",
-    "link": "https://louschlessinger.com/fractalTerrainGeneration/main.html",
-    "linkText": "View Project",
-    "id": "procedural-terrain",
-    "thumbnailSrc": "assets/img/fractal_terrain_img-thumbnail.webp",
-    "imageClass": "result-fill"
+    "imageClass": "result-fill",
+    "year": 2018
   },
   {
     "title": "Image quilting",
@@ -153,6 +130,43 @@
     "linkText": "View on GitHub",
     "imageClass": "result-fill",
     "id": "image-quilting",
-    "thumbnailSrc": "assets/img/image_quilting-thumbnail.webp"
+    "thumbnailSrc": "assets/img/image_quilting-thumbnail.webp",
+    "year": 2018
+  },
+  {
+    "title": "Procedural terrain generation",
+    "description": "A WebGL rendering implementation of a terrain generator based on a 3D-projected terrain map. Uses the Diamond Square Algorithm to procedurally generate terrain.",
+    "imgSrc": "assets/img/fractal_terrain_img.png",
+    "imgAlt": "Procedurally generated terrain",
+    "link": "https://louschlessinger.com/fractalTerrainGeneration/main.html",
+    "linkText": "View Project",
+    "id": "procedural-terrain",
+    "thumbnailSrc": "assets/img/fractal_terrain_img-thumbnail.webp",
+    "imageClass": "result-fill",
+    "year": 2017
+  },
+  {
+    "title": "TraffickCam for Android",
+    "description": "An app to help combat sex trafficking by allowing users to upload photos of hotel rooms they stay in. Developed for the Media and Machines Lab at Washington University in St. Louis.",
+    "imgSrc": "assets/img/traffickcam_main_activity.png",
+    "imgAlt": "Traffickcam main activity screenshot",
+    "link": "https://play.google.com/store/apps/details?id=com.exchangeinitiative.traffickcam",
+    "linkText": "View on Google Play Store",
+    "id": "traffickcam-android",
+    "thumbnailSrc": "assets/img/traffickcam_main_activity-thumbnail.webp",
+    "imageClass": "result-fill",
+    "year": 2016
+  },
+  {
+    "title": "SnackHack",
+    "description": "A web service and Android app that leverages Twitter's Geolocation API and WashU network data to provide real-time information on restaurant crowd levels on campus.",
+    "imgSrc": "assets/img/snackhack.jpg",
+    "imgAlt": "Snackhack dashboard",
+    "link": "https://devpost.com/software/snackhack",
+    "linkText": "View Project",
+    "id": "snackhack",
+    "thumbnailSrc": "assets/img/snackhack-thumbnail.webp",
+    "imageClass": "result-fill",
+    "year": 2014
   }
 ]

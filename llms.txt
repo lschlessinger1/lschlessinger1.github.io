@@ -21,8 +21,6 @@ This file summarizes https://louschlessinger.com/ for language models and AI age
 - [Occlusion and video prediction](https://github.com/lschlessinger1/occlusion-eval): Simple experiments for creating occlusions in PyBullet and testing video prediction models like PredRNN.
 - [Math problem classification](https://huggingface.co/lschlessinger/bert-finetuned-math-prob-classification): A model to classify the category of a math problem. A fine-tuned version of bert-base-uncased on a subset of the MATH dataset.
 - [USATT Rating Analyzer](https://lschlessinger-usatt-rating-analyzer.hf.space): A Gradio web app that helps analyze USA Table Tennis (USATT) tournament and league results by providing basic statistics and performance visualizations over time.
-- [TraffickCam for Android](https://play.google.com/store/apps/details?id=com.exchangeinitiative.traffickcam): An app to help combat sex trafficking by allowing users to upload photos of hotel rooms they stay in. Developed for the Media and Machines Lab at Washington University in St. Louis.
-- [SnackHack](https://devpost.com/software/snackhack): A web service and Android app that leverages Twitter's Geolocation API and WashU network data to provide real-time information on restaurant crowd levels on campus.
 - [Chocolate ratings visualization](https://louschlessinger.com/Chocolate-Rating-Visualization/main.html): A D3 visualization of artisanal chocolate companies and ratings using expert review data from the Manhattan Chocolate Society.
 - [Reddit community detection](https://github.com/lschlessinger1/reddit-community-detection): A survey of community detection algorithms on Reddit data, based on the paper 'Detection and Analysis of Subreddit Communities'.
 - [Algorithm implementations](https://github.com/lschlessinger1/Algorithms): A collection of algorithms implemented in various languages, covering topics from machine learning to multi-agent systems, including AdaBoost, neural networks, and the auction algorithm.
@@ -30,8 +28,10 @@ This file summarizes https://louschlessinger.com/ for language models and AI age
 - [U.S. election cartogram](https://louschlessinger.com/electoral-map/main.html): A D3 cartogram of U.S. presidential elections ranging from 1940 to 2016.
 - [Income prediction](https://github.com/lschlessinger1/Income-Prediction): An evaluation of several machine learning methods applied to the Adult Data Set to predict income.
 - [Global terrorism clustering with Spark](https://github.com/lschlessinger1/Global-Terrorism-Database-K-Means): A visualization of k-means clustering on terrorist attack locations using PySpark. Dataset contains 170,000+ terrorist attacks worldwide from 1970 to 2016.
-- [Procedural terrain generation](https://louschlessinger.com/fractalTerrainGeneration/main.html): A WebGL rendering implementation of a terrain generator based on a 3D-projected terrain map. Uses the Diamond Square Algorithm to procedurally generate terrain.
 - [Image quilting](https://github.com/lschlessinger1/image-quilting): An implementation of 'Image Quilting for Texture Synthesis and Transfer' (Efros & Freeman, 2001).
+- [Procedural terrain generation](https://louschlessinger.com/fractalTerrainGeneration/main.html): A WebGL rendering implementation of a terrain generator based on a 3D-projected terrain map. Uses the Diamond Square Algorithm to procedurally generate terrain.
+- [TraffickCam for Android](https://play.google.com/store/apps/details?id=com.exchangeinitiative.traffickcam): An app to help combat sex trafficking by allowing users to upload photos of hotel rooms they stay in. Developed for the Media and Machines Lab at Washington University in St. Louis.
+- [SnackHack](https://devpost.com/software/snackhack): A web service and Android app that leverages Twitter's Geolocation API and WashU network data to provide real-time information on restaurant crowd levels on campus.
 
 ## Profiles and contact
 
