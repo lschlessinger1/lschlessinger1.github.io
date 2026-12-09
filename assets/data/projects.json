@@ -155,7 +155,8 @@
     "id": "traffickcam-android",
     "thumbnailSrc": "assets/img/traffickcam_main_activity-thumbnail.webp",
     "imageClass": "result-fill",
-    "year": 2016
+    "year": 2016,
+    "award": "~50K installs · CNN, Washington Post"
   },
   {
     "title": "SnackHack",
