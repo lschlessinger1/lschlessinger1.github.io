@@ -3,10 +3,12 @@
     "title": "Occlusion and video prediction",
     "description": "Simple experiments for creating occlusions in PyBullet and testing video prediction models like PredRNN.",
     "imgSrc": "assets/img/occlusion_eval.png",
-    "imgAlt": "Occlusion evaluation",
+    "imgAlt": "Ground-truth and PredRNN-predicted frames of a ball passing behind an occluder",
     "link": "https://github.com/lschlessinger1/occlusion-eval",
     "linkText": "View on GitHub",
-    "id": "occlusion-video-prediction"
+    "id": "occlusion-video-prediction",
+    "thumbnailSrc": "assets/img/occlusion_eval-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "Math problem classification",
@@ -15,23 +17,26 @@
     "imgAlt": "Math problem classification",
     "link": "https://huggingface.co/lschlessinger/bert-finetuned-math-prob-classification",
     "linkText": "View on Hugging Face",
-    "id": "math-problem-classification"
+    "id": "math-problem-classification",
+    "thumbnailSrc": "assets/img/math_prob_classification-thumbnail.webp",
+    "thumbnailCrop": [
+      0,
+      48,
+      756,
+      504
+    ],
+    "imageClass": "result-fill"
   },
   {
     "title": "USATT Rating Analyzer",
     "description": "A Gradio web app that helps analyze USA Table Tennis (USATT) tournament and league results by providing basic statistics and performance visualizations over time.",
     "imgSrc": "assets/img/usatt_rating_analyzer_demo.png",
-    "imgAlt": "USATT table tennis rating history chart",
+    "imgAlt": "USATT rating over time from the rating analyzer",
     "link": "https://lschlessinger-usatt-rating-analyzer.hf.space",
     "linkText": "View Project",
     "id": "usatt-rating-analyzer",
-    "thumbnailCrop": [
-      0,
-      75,
-      565,
-      370
-    ],
-    "thumbnailSrc": "assets/img/usatt_rating_analyzer_demo-thumbnail.webp"
+    "thumbnailSrc": "assets/img/usatt_rating_analyzer_demo-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "TraffickCam for Android",
@@ -40,7 +45,9 @@
     "imgAlt": "Traffickcam main activity screenshot",
     "link": "https://play.google.com/store/apps/details?id=com.exchangeinitiative.traffickcam",
     "linkText": "View on Google Play Store",
-    "id": "traffickcam-android"
+    "id": "traffickcam-android",
+    "thumbnailSrc": "assets/img/traffickcam_main_activity-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "SnackHack",
@@ -49,16 +56,20 @@
     "imgAlt": "Snackhack dashboard",
     "link": "https://devpost.com/software/snackhack",
     "linkText": "View Project",
-    "id": "snackhack"
+    "id": "snackhack",
+    "thumbnailSrc": "assets/img/snackhack-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "Chocolate ratings visualization",
     "description": "A D3 visualization of artisanal chocolate companies and ratings using expert review data from the Manhattan Chocolate Society.",
     "imgSrc": "assets/img/choco_viz.png",
-    "imgAlt": "Artisanal chocolate ratings bar chart",
+    "imgAlt": "Chocolate bars grouped by cocoa content, drawn as stacks of chocolate pieces with average ratings",
     "link": "https://louschlessinger.com/Chocolate-Rating-Visualization/main.html",
     "linkText": "View Project",
-    "id": "chocolate-ratings"
+    "id": "chocolate-ratings",
+    "thumbnailSrc": "assets/img/choco_viz-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "Reddit community detection",
@@ -82,10 +93,12 @@
     "title": "Bayesian stock price prediction",
     "description": "An evaluation of stock price prediction algorithms using analyst ratings.",
     "imgSrc": "assets/img/stocks-figure.jpg",
-    "imgAlt": "Model accuracy comparison from the stock prediction report",
+    "imgAlt": "Dow 30 stock prices from October 2017 to March 2018, colored by mean analyst rating",
     "link": "https://github.com/lschlessinger1/Bayesian-Stock-Price-Prediction",
     "linkText": "View on GitHub",
-    "id": "bayesian-stock-prediction"
+    "id": "bayesian-stock-prediction",
+    "thumbnailSrc": "assets/img/stocks-figure-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "U.S. election cartogram",
@@ -94,25 +107,31 @@
     "imgAlt": "Electoral map cartogram",
     "link": "https://louschlessinger.com/electoral-map/main.html",
     "linkText": "View Project",
-    "id": "election-cartogram"
+    "id": "election-cartogram",
+    "thumbnailSrc": "assets/img/electoral_map-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "Income prediction",
     "description": "An evaluation of several machine learning methods applied to the Adult Data Set to predict income.",
     "imgSrc": "assets/img/income.png",
-    "imgAlt": "Correlation matrix of adult dataset",
+    "imgAlt": "Accuracy versus training time for ridge, decision tree and Gaussian process income classifiers",
     "link": "https://github.com/lschlessinger1/Income-Prediction",
     "linkText": "View on GitHub",
-    "id": "income-prediction"
+    "id": "income-prediction",
+    "thumbnailSrc": "assets/img/income-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "Global terrorism clustering with Spark",
     "description": "A visualization of k-means clustering on terrorist attack locations using PySpark. Dataset contains 170,000+ terrorist attacks worldwide from 1970 to 2016.",
     "imgSrc": "assets/img/gtd_img.png",
-    "imgAlt": "Global Terrorism Database clustering",
+    "imgAlt": "World map of k-means clusters of terrorist attack locations",
     "link": "https://github.com/lschlessinger1/Global-Terrorism-Database-K-Means",
     "linkText": "View on GitHub",
-    "id": "terrorism-clustering"
+    "id": "terrorism-clustering",
+    "thumbnailSrc": "assets/img/gtd_img-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "Procedural terrain generation",
@@ -121,23 +140,19 @@
     "imgAlt": "Procedurally generated terrain",
     "link": "https://louschlessinger.com/fractalTerrainGeneration/main.html",
     "linkText": "View Project",
-    "id": "procedural-terrain"
+    "id": "procedural-terrain",
+    "thumbnailSrc": "assets/img/fractal_terrain_img-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "Image quilting",
     "description": "An implementation of 'Image Quilting for Texture Synthesis and Transfer' (Efros & Freeman, 2001).",
     "imgSrc": "assets/img/image_quilting.png",
-    "imgAlt": "Source texture beside a larger texture synthesized with image quilting",
+    "imgAlt": "Source textures beside larger textures synthesized with image quilting",
     "link": "https://github.com/lschlessinger1/image-quilting",
     "linkText": "View on GitHub",
-    "imageClass": "result-quilting",
+    "imageClass": "result-fill",
     "id": "image-quilting",
-    "thumbnailCrop": [
-      0,
-      0,
-      520,
-      320
-    ],
     "thumbnailSrc": "assets/img/image_quilting-thumbnail.webp"
   }
 ]
