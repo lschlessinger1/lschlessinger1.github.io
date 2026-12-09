@@ -3,10 +3,12 @@
     "title": "Occlusion and video prediction",
     "description": "Simple experiments for creating occlusions in PyBullet and testing video prediction models like PredRNN.",
     "imgSrc": "assets/img/occlusion_eval.png",
-    "imgAlt": "Occlusion evaluation",
+    "imgAlt": "Ground-truth and PredRNN-predicted frames of a ball passing behind an occluder",
     "link": "https://github.com/lschlessinger1/occlusion-eval",
     "linkText": "View on GitHub",
-    "id": "occlusion-video-prediction"
+    "id": "occlusion-video-prediction",
+    "thumbnailSrc": "assets/img/occlusion_eval-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "Math problem classification",
@@ -68,7 +70,9 @@
     "imgAlt": "Artisanal chocolate ratings bar chart",
     "link": "https://louschlessinger.com/Chocolate-Rating-Visualization/main.html",
     "linkText": "View Project",
-    "id": "chocolate-ratings"
+    "id": "chocolate-ratings",
+    "thumbnailSrc": "assets/img/choco_viz-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "Reddit community detection",
@@ -104,7 +108,9 @@
     "imgAlt": "Electoral map cartogram",
     "link": "https://louschlessinger.com/electoral-map/main.html",
     "linkText": "View Project",
-    "id": "election-cartogram"
+    "id": "election-cartogram",
+    "thumbnailSrc": "assets/img/electoral_map-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "Income prediction",
@@ -119,10 +125,12 @@
     "title": "Global terrorism clustering with Spark",
     "description": "A visualization of k-means clustering on terrorist attack locations using PySpark. Dataset contains 170,000+ terrorist attacks worldwide from 1970 to 2016.",
     "imgSrc": "assets/img/gtd_img.png",
-    "imgAlt": "Global Terrorism Database clustering",
+    "imgAlt": "World map of k-means clusters of terrorist attack locations",
     "link": "https://github.com/lschlessinger1/Global-Terrorism-Database-K-Means",
     "linkText": "View on GitHub",
-    "id": "terrorism-clustering"
+    "id": "terrorism-clustering",
+    "thumbnailSrc": "assets/img/gtd_img-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "Procedural terrain generation",
@@ -131,23 +139,19 @@
     "imgAlt": "Procedurally generated terrain",
     "link": "https://louschlessinger.com/fractalTerrainGeneration/main.html",
     "linkText": "View Project",
-    "id": "procedural-terrain"
+    "id": "procedural-terrain",
+    "thumbnailSrc": "assets/img/fractal_terrain_img-thumbnail.webp",
+    "imageClass": "result-fill"
   },
   {
     "title": "Image quilting",
     "description": "An implementation of 'Image Quilting for Texture Synthesis and Transfer' (Efros & Freeman, 2001).",
     "imgSrc": "assets/img/image_quilting.png",
-    "imgAlt": "Source texture beside a larger texture synthesized with image quilting",
+    "imgAlt": "Source textures beside larger textures synthesized with image quilting",
     "link": "https://github.com/lschlessinger1/image-quilting",
     "linkText": "View on GitHub",
-    "imageClass": "result-quilting",
+    "imageClass": "result-fill",
     "id": "image-quilting",
-    "thumbnailCrop": [
-      0,
-      0,
-      520,
-      320
-    ],
     "thumbnailSrc": "assets/img/image_quilting-thumbnail.webp"
   }
 ]

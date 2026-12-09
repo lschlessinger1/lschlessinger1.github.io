@@ -3,7 +3,7 @@
     "title": "Vesuvius: patch aggregation",
     "description": "A report on patch aggregation methods in ink detection for the Vesuvius Challenge. Awarded August, 2024 Progress Prize.",
     "imgSrc": "assets/img/patch-figure.png",
-    "imgAlt": "Comparison of ink labels and four patch aggregation methods",
+    "imgAlt": "CT slices, ink labels and predictions with averaging and Hanning patch aggregation",
     "link": "https://github.com/lschlessinger1/vesuvius-patch-agg-analysis",
     "linkText": "View on GitHub",
     "id": "vesuvius-patch-aggregation",
