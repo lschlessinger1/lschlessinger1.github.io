@@ -14,7 +14,8 @@ document.addEventListener('click', async (event) => {
     document.getElementById('image-viewer-title').textContent = link.dataset.title;
     viewerImage.alt = link.dataset.alt;
     viewerImage.style.visibility = 'hidden';
-    viewerImage.src = link.href;
+    // data-view-src is a web-sized copy; the href keeps the full original.
+    viewerImage.src = link.dataset.viewSrc ? new URL(link.dataset.viewSrc, link.baseURI).href : link.href;
     previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     viewer.showModal();
