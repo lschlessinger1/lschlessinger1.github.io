@@ -34,5 +34,6 @@ jobs:
       - name: Verify generated content and social preview
         run: |
           npm run build
-          git diff --exit-code -- index.html llms.txt sitemap.xml
+          npm run build:vendor
+          git diff --exit-code -- index.html llms.txt sitemap.xml assets/vendor
           npm run validate:social

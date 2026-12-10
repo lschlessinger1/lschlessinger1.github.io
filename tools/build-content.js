@@ -20,7 +20,14 @@ const ROOT = path.resolve(__dirname, '..');
 const INDEX = path.join(ROOT, 'index.html');
 const LLMS = path.join(ROOT, 'llms.txt');
 const SITEMAP = path.join(ROOT, 'sitemap.xml');
-const SIZES = '(max-width: 768px) 100vw, 600px';
+const { thumbnailSource, VARIANT_WIDTHS, variantPath } = require('./responsive-images');
+// Rendered slot widths (see assets/css/portfolio.css): featured cards are a
+// third of the container on desktop, 36% beside the text on tablets and full
+// width on phones; compact row thumbnails are 176px (112px on phones).
+const SIZES = {
+    featured: '(min-width: 992px) 360px, (min-width: 576px) 36vw, 100vw',
+    'work-row': '(max-width: 575px) 112px, 176px'
+};
 const SITE = 'https://louschlessinger.com/';
 const PERSON_ID = 'https://louschlessinger.com/#person';
 
@@ -66,10 +73,21 @@ function renderMedia(item, prefix) {
     if (item.thumbnailCrop && !item.thumbnailSrc) throw new Error(`Missing thumbnail for ${item.title}`);
     const thumbnail = item.thumbnailSrc || item.imgSrc;
     if (!fs.existsSync(path.join(ROOT, thumbnail))) throw new Error(`Missing image: ${thumbnail}`);
-    const webp = webpVariant(thumbnail);
-    const source = webp && fs.existsSync(path.join(ROOT, webp))
-        ? `<source srcset="${attrUrl(webp)}" type="image/webp">` : '';
-    const visual = `<picture>${source}<img src="${attrUrl(thumbnail)}" alt="${alt}" width="600" height="340" loading="lazy" decoding="async" sizes="${SIZES}"></picture>`;
+    // Prefer the 360/720px WebP variants (tools/generate-responsive-thumbnails.js)
+    // so compact rows never download a full-size figure.
+    const sizes = SIZES[prefix];
+    const base = thumbnailSource(item, ROOT);
+    const variants = base ? VARIANT_WIDTHS.map(width => [variantPath(base, width), width]) : [];
+    let source;
+    if (variants.length && variants.every(([file]) => fs.existsSync(path.join(ROOT, file)))) {
+        const srcset = variants.map(([file, width]) => `${attrUrl(file)} ${width}w`).join(', ');
+        source = `<source srcset="${srcset}" sizes="${sizes}" type="image/webp">`;
+    } else {
+        const webp = webpVariant(thumbnail);
+        source = webp && fs.existsSync(path.join(ROOT, webp))
+            ? `<source srcset="${attrUrl(webp)}" type="image/webp">` : '';
+    }
+    const visual = `<picture>${source}<img src="${attrUrl(thumbnail)}" alt="${alt}" width="600" height="340" loading="lazy" decoding="async"></picture>`;
     return `<a class="${prefix}-media result-image ${escapeHtml(item.imageClass || '')}" href="${src}" data-image data-title="${title}" data-alt="${alt}" aria-label="Enlarge image: ${title}">${visual}<span class="enlarge-image" aria-hidden="true">Enlarge</span></a>`;
 }
 

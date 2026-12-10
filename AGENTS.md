@@ -7,7 +7,7 @@ Personal portfolio website (louschlessinger.com) hosted on GitHub Pages. Static 
 ## Tech Stack
 
 - HTML5, CSS3, vanilla JavaScript (latest ECMAScript)
-- Bootstrap 5.3.6 (CDN)
+- Bootstrap 5.3.6, self-hosted from npm in `assets/vendor/bootstrap/` (CSS trimmed with PurgeCSS)
 - Inline SVG icons
 - Node.js tooling for linting, tests, content generation, and image optimization
 
@@ -20,6 +20,8 @@ Personal portfolio website (louschlessinger.com) hosted on GitHub Pages. Static 
 - `npm run lint:js` — ESLint only
 - `npm test` — run navigation and SEO regression tests with `node:test`
 - `npm run build` — render project/research cards from JSON into `index.html` and regenerate `llms.txt` and `sitemap.xml` (run after editing `assets/data/*.json`)
+- `npm run build:vendor` — copy Bootstrap JS and write the trimmed Bootstrap CSS into `assets/vendor/bootstrap/` (run after using a Bootstrap class `index.html` did not use before, or after upgrading Bootstrap)
+- `npm run build:thumbnails` — write the 360/720px WebP variants of every card thumbnail (run after adding or regenerating a thumbnail, then `npm run build`)
 - `npm run build:icons` — regenerate favicons
 - `npm run build:social` — generate the 1200×630 social preview image
 - `npm run validate:social` — validate the committed social preview dimensions and format
@@ -43,14 +45,14 @@ Personal portfolio website (louschlessinger.com) hosted on GitHub Pages. Static 
 - ESLint 10.x flat config (`eslint.config.cjs`)
 - HTMLHint config (`.htmlhintrc`)
 - PRs target `master` branch
-- CI uses Node.js 24 and runs install, lint, tests, build-sync (`index.html`, `llms.txt`, `sitemap.xml`), and social-preview validation
+- CI uses Node.js 24 and runs install, lint, tests, build-sync (`index.html`, `llms.txt`, `sitemap.xml`, `assets/vendor`), and social-preview validation
 
 ## Key Patterns
 
 - Project/research cards rendered from JSON into static HTML at build time (`tools/build-content.js`)
-- WebP image optimization with fallback to original formats
+- WebP image optimization with fallback to original formats; card thumbnails ship 360/720px variants with `srcset`/`sizes`
+- Performance: Google Analytics loads after the `load` event when the browser is idle, all scripts use `defer`, and no third-party origin is needed before first paint
 - Navigation behavior covered by `node:test` regression tests
 - Social sharing uses a generated and validated 1200×630 PNG
 - Accessibility: ARIA attributes, prefers-reduced-motion support
 - Dark mode via `prefers-color-scheme`
-- SRI hashes on CDN resources
