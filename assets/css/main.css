@@ -109,15 +109,10 @@ h3 {
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+/* A near-opaque bar instead of a backdrop blur: blurring the page behind a
+   fixed bar repaints it on every scroll frame, which made scrolling heavy. */
 .navbar.bg-dark {
     background-color: rgba(7, 21, 37, 0.96) !important;
-}
-
-@supports (backdrop-filter: blur(12px)) {
-    .navbar.bg-dark {
-        background-color: rgba(7, 21, 37, 0.86) !important;
-        backdrop-filter: blur(12px);
-    }
 }
 
 .navbar-brand {

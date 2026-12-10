@@ -7,9 +7,8 @@ const vm = require('node:vm');
 test('tracks anchor offsets, manual scrolling, and a short final section', () => {
     const handlers = {};
     const window = { scrollY: 0, innerHeight: 900, addEventListener: (name, fn) => { handlers[name] = fn; } };
-    const sections = [300, 550, 1300, 4000, 8000].map(top => ({
-        getBoundingClientRect: () => ({ top: top - window.scrollY })
-    }));
+    // Positions come from offsetTop, which ignores scroll and transforms.
+    const sections = [300, 550, 1300, 4000, 8000].map(top => ({ offsetTop: top, offsetParent: null }));
     const links = sections.map((_, i) => ({
         active: false,
         getAttribute: () => String(i),

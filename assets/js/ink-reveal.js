@@ -1028,24 +1028,40 @@
     if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
         let px = 0;
         let py = 0;
-        let queued = false;
+        // The drift eases toward the cursor in one animation-frame loop that
+        // stops once it settles. Each fragment gets an inline transform; a
+        // custom property on the layer (or a CSS transition per fragment)
+        // restyled every SVG and MathML node inside the fragments on each move.
+        let cx = 0;
+        let cy = 0;
+        let raf = 0;
+        let frags = [];
+        const step = () => {
+            cx += (px - cx) * 0.05;
+            cy += (py - cy) * 0.05;
+            const settled = Math.abs(px - cx) < 0.002 && Math.abs(py - cy) < 0.002;
+            if (settled) {
+                cx = px;
+                cy = py;
+            }
+            for (const [frag, z] of frags) {
+                frag.style.transform = `translate3d(${f(cx * z * -12)}px, ${f(cy * z * -8)}px, 0)`;
+            }
+            raf = settled ? 0 : requestAnimationFrame(step);
+        };
+        const aim = (x, y) => {
+            px = x;
+            py = y;
+            if (!raf) {
+                frags = [...layer.querySelectorAll('.ink-frag')].map(frag => [frag, parseFloat(frag.style.getPropertyValue('--z')) || 0.5]);
+                raf = requestAnimationFrame(step);
+            }
+        };
         hero.addEventListener('pointermove', event => {
             const box = hero.getBoundingClientRect();
-            px = (event.clientX - box.left) / box.width * 2 - 1;
-            py = (event.clientY - box.top) / box.height * 2 - 1;
-            if (!queued) {
-                queued = true;
-                requestAnimationFrame(() => {
-                    queued = false;
-                    layer.style.setProperty('--px', f(px));
-                    layer.style.setProperty('--py', f(py));
-                });
-            }
+            aim((event.clientX - box.left) / box.width * 2 - 1, (event.clientY - box.top) / box.height * 2 - 1);
         });
-        hero.addEventListener('pointerleave', () => {
-            layer.style.setProperty('--px', 0);
-            layer.style.setProperty('--py', 0);
-        });
+        hero.addEventListener('pointerleave', () => aim(0, 0));
     }
     if (reduceMotion) {
         layer.classList.add('is-done');

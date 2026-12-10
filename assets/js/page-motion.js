@@ -3,7 +3,8 @@
 // - sections rise and fade in once as they scroll into view,
 // - the kernel tree on the Automated model search cards draws itself,
 // - a scan line inks in the letters on the Vesuvius scroll image,
-// - a ping-pong ball bounces across the footer (click the © line for another).
+// - a ping-pong ball bounces across the footer (click the © line for another),
+// - card hover effects pause while the page is scrolling.
 // Everything is skipped when the visitor prefers reduced motion.
 (() => {
     'use strict';
@@ -13,6 +14,23 @@
         return;
     }
     const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    // ---------- No hover effects mid-scroll ----------
+    // Cards slide under a resting cursor while the page scrolls; each one
+    // would lift, cast a shadow and zoom its image for a frame or two. Pause
+    // hover on them until scrolling stops (see .is-scrolling in portfolio.css).
+    const root = document.documentElement;
+    let scrollTimer = 0;
+    window.addEventListener('scroll', () => {
+        if (!scrollTimer) {
+            root.classList.add('is-scrolling');
+        }
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+            scrollTimer = 0;
+            root.classList.remove('is-scrolling');
+        }, 150);
+    }, { passive: true });
 
     // ---------- Sections fade in ----------
     const sections = [...document.querySelectorAll('main > section:not(#intro-section)')];
