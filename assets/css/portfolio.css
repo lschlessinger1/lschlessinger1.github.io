@@ -180,3 +180,8 @@
 .work-group-years {font-size:.9rem;font-weight:600;color:var(--color-muted)}
 @media(max-width:575px){.work-row{grid-template-columns:112px minmax(0,1fr)}.work-row-media{width:112px;height:78px}}
 @media (max-width:575.98px){.work-row-description{-webkit-line-clamp:unset;display:block;overflow:visible}}
+
+/* Set by page-motion.js while the page scrolls, so cards passing under the cursor do not each animate a hover.
+   Only the hover styles are held back; the cards stay clickable. */
+.is-scrolling .featured-card:hover:not(:focus-within),.is-scrolling .work-row:hover:not(:focus-within) {transform:none;box-shadow:none}
+.is-scrolling .featured-card:hover .featured-media img,.is-scrolling .featured-card:hover .tree-draw,.is-scrolling .work-row:hover .work-row-media img {transform:none}

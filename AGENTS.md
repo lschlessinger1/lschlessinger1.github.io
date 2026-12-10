@@ -26,6 +26,7 @@ Personal portfolio website (louschlessinger.com) hosted on GitHub Pages. Static 
 - `npm run build:social` — generate the 1200×630 social preview image
 - `npm run validate:social` — validate the committed social preview dimensions and format
 - `node tools/generate-webp.js <image-paths>` — generate WebP variants
+- `node tools/bench-motion.js [--dir <path>] [--headed] [--throttle 4]` — measure scroll and hero-cursor smoothness (dropped frames, style/layout time); needs `npm i --no-save playwright`. Compare a checkout of `master` against your branch with `--dir`
 
 ## Project Structure
 
