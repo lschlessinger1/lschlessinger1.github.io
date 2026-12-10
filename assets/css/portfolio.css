@@ -90,7 +90,7 @@
 
 /* Model search: the Bayesian optimization path draws itself, ring by ring, ending on a star. */
 .has-search-draw {position:relative}
-.search-draw {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.result-image .search-draw {position:absolute;inset:0;width:100%;height:100%;padding:0;pointer-events:none}
 .search-arc {stroke-dasharray:1;stroke-dashoffset:1}
 .search-node {opacity:0;transform:scale(.4)}
 .is-drawing .search-arc {stroke-dashoffset:0;transition:stroke-dashoffset .2s ease-in calc(var(--step)*.13s)}
