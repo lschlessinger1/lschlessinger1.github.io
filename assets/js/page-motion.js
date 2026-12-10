@@ -1,7 +1,7 @@
 // Small touches of motion below the hero:
 // - a gold rule draws under each section heading, and the nav highlight glides,
 // - sections rise and fade in once as they scroll into view,
-// - the kernel tree on the Automated model search cards draws itself,
+// - the Bayesian optimization path on the Automated model search cards draws itself,
 // - a scan line inks in the letters on the Vesuvius scroll image,
 // - a ping-pong ball bounces across the footer (click the © line for another),
 // - card hover effects pause while the page is scrolling (cards stay clickable).
@@ -107,25 +107,18 @@
         move();
     }
 
-    // ---------- The model-search tree draws itself ----------
-    // A vector copy of kernel_encoding_example.png (same 708×783 canvas), so it
-    // sits exactly over the image: (RQ₁ × SE₂) + SE₁.
-    const TREE = {
-        nodes: [
-            { shape: 'ellipse', cx: 428.5, cy: 91, label: '+' },
-            { shape: 'ellipse', cx: 278.5, cy: 391, label: '×' },
-            { shape: 'rect', x: 465, y: 315, label: 'SE', sub: '1' },
-            { shape: 'rect', x: 15, y: 615, label: 'RQ', sub: '1' },
-            { shape: 'rect', x: 315, y: 615, label: 'SE', sub: '2' }
-        ],
-        // [from, to, start, arrow tip]
-        edges: [
-            [0, 1, [394, 165], [313, 322]],
-            [0, 2, [463, 165], [543, 319]],
-            [1, 3, [244, 465], [165, 619]],
-            [1, 4, [313, 465], [393, 619]]
-        ]
-    };
+    // ---------- Model search: the Bayesian optimization path draws itself ----------
+    // The thumbnail is the kernel grammar's model space (184 GP kernels fitted
+    // to Mauna Loa CO₂, shaded by model evidence). The overlay replays the run
+    // that searched it: each evaluated model gets a ring, an arc leads to the
+    // next one the acquisition function picked, and a star marks the best
+    // model found. Coordinates are pixels of the 720×486 thumbnail, from
+    // tools/thumbnails/model_search.py.
+    const SEARCH_NODES = [[322.7, 382.7, 7.3], [523.9, 55.2, 4.8], [400.3, 22.8, 4.8], [272.6, 456.0, 4.8], [536.7, 424.6, 4.8], [595.9, 101.1, 4.8], [619.1, 361.8, 4.8], [506.0, 438.4, 4.8], [605.5, 376.1, 4.8], [666.5, 237.4, 4.8], [367.7, 465.1, 4.8], [610.6, 115.0, 4.8], [554.9, 225.5, 7.3], [186.1, 426.0, 4.8], [165.1, 260.5, 7.3], [58.5, 283.3, 4.8], [564.9, 408.3, 4.8], [258.0, 33.5, 4.8]];
+    // Control point and opacity of the arc from node i to node i + 1.
+    const SEARCH_ARCS = [[391.7, 231.0, 0.25], [411.1, 141.0, 0.28], [348.2, 241.2, 0.32], [382.3, 341.6, 0.35], [463.2, 252.9, 0.38], [483.8, 237.2, 0.42], [461.3, 321.5, 0.45], [457.9, 325.1, 0.48], [498.0, 274.9, 0.52], [438.5, 297.1, 0.55], [424.6, 266.5, 0.58], [471.4, 206.6, 0.62], [365.2, 284.4, 0.65], [267.8, 293.1, 0.68], [235.9, 257.4, 0.72], [335.8, 294.4, 0.75], [385.7, 231.9, 0.78]];
+    const SEARCH_BEST = 13;
+    const ACCENT = '#e4572e';
     const el = (tag, attrs, parent) => {
         const node = document.createElementNS(SVG_NS, tag);
         Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
@@ -135,68 +128,53 @@
         return node;
     };
 
-    function buildTree() {
-        const svg = el('svg', { viewBox: '0 0 708 783', class: 'tree-draw', 'aria-hidden': 'true', focusable: 'false' });
-        el('rect', { width: 708, height: 783, fill: '#fff' }, svg);
-        const nodes = TREE.nodes.map(n => {
-            const g = el('g', { class: 'tree-node' }, svg);
-            const cx = n.shape === 'ellipse' ? n.cx : n.x + 114;
-            const cy = n.shape === 'ellipse' ? n.cy : n.y + 76;
-            g.style.transformOrigin = `${cx}px ${cy}px`;
-            if (n.shape === 'ellipse') {
-                el('ellipse', { cx, cy, rx: 113.5, ry: 76, fill: '#b1dfed' }, g);
-            } else {
-                el('rect', { x: n.x, y: n.y, width: 228, height: 153, fill: '#b1dfed' }, g);
+    function buildSearch() {
+        // "slice" matches the image's object-fit: cover.
+        const svg = el('svg', { viewBox: '0 0 720 486', preserveAspectRatio: 'xMidYMid slice', class: 'search-draw', 'aria-hidden': 'true', focusable: 'false' });
+        const steps = [];
+        SEARCH_NODES.forEach(([x, y, r], i) => {
+            if (i > 0) {
+                const [px, py] = SEARCH_NODES[i - 1];
+                const [cx, cy, opacity] = SEARCH_ARCS[i - 1];
+                steps.push(el('path', { class: 'search-arc', d: `M${px} ${py}Q${cx} ${cy} ${x} ${y}`, pathLength: 1, fill: 'none', stroke: ACCENT, 'stroke-width': 1.5, 'stroke-opacity': opacity }, svg));
             }
-            const text = el('text', { x: cx, y: cy + 15, 'text-anchor': 'middle', 'font-family': 'Times New Roman, Times, serif', 'font-size': 44, fill: '#000' }, g);
-            text.textContent = n.label;
-            if (n.sub) {
-                const sub = el('tspan', { 'font-size': 28, dy: 10 }, text);
-                sub.textContent = n.sub;
-            }
-            return g;
+            const ring = el('circle', { class: 'search-node', cx: x, cy: y, r: r + 1, fill: 'none', stroke: ACCENT, 'stroke-width': 2.2 }, svg);
+            ring.style.transformOrigin = `${x}px ${y}px`;
+            steps.push(ring);
         });
-        const edges = TREE.edges.map(([, , [x0, y0], [x1, y1]]) => {
-            const g = el('g', { class: 'tree-edge' }, svg);
-            const ang = Math.atan2(y1 - y0, x1 - x0);
-            const bx = x1 - 30 * Math.cos(ang);
-            const by = y1 - 30 * Math.sin(ang);
-            const line = el('path', { d: `M${x0} ${y0}L${bx.toFixed(1)} ${by.toFixed(1)}`, stroke: '#000', 'stroke-width': 3.2, fill: 'none' }, g);
-            const len = Math.hypot(bx - x0, by - y0);
-            line.style.strokeDasharray = `${len}`;
-            line.style.strokeDashoffset = `${len}`;
-            const nx = -Math.sin(ang) * 13;
-            const ny = Math.cos(ang) * 13;
-            el('path', { class: 'tree-head', d: `M${x1} ${y1}L${(bx + nx).toFixed(1)} ${(by + ny).toFixed(1)}L${(bx - nx).toFixed(1)} ${(by - ny).toFixed(1)}Z`, fill: '#000' }, g);
-            return g;
-        });
-        // Root first, then each edge followed by the node it reaches.
-        const steps = [nodes[0]];
-        TREE.edges.forEach(([, to], i) => steps.push(edges[i], nodes[to]));
+        // A five-pointed star on the best model, once the search is done.
+        const [sx, sy] = SEARCH_NODES[SEARCH_BEST];
+        const points = Array.from({ length: 10 }, (_, k) => {
+            const radius = k % 2 ? 5.6 : 14;
+            const angle = -Math.PI / 2 + k * Math.PI / 5;
+            return `${(sx + radius * Math.cos(angle)).toFixed(1)},${(sy + radius * Math.sin(angle)).toFixed(1)}`;
+        }).join(' ');
+        const star = el('polygon', { class: 'search-node search-star', points, fill: '#ffbf3c', stroke: '#14365c', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, svg);
+        star.style.transformOrigin = `${sx}px ${sy}px`;
+        steps.push(star);
         steps.forEach((step, i) => step.style.setProperty('--step', i));
         return svg;
     }
 
-    const treeImages = [...document.querySelectorAll('img[src$="kernel_encoding_example.png"]')];
-    const treeObserver = new IntersectionObserver(entries => {
+    const searchImages = [...document.querySelectorAll('img[src$="model-search-thumbnail.webp"]')];
+    const searchObserver = new IntersectionObserver(entries => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 // Next frame, so the hidden start state paints before it animates.
                 requestAnimationFrame(() => requestAnimationFrame(() => entry.target.classList.add('is-drawing')));
-                treeObserver.unobserve(entry.target);
+                searchObserver.unobserve(entry.target);
             }
         });
     }, { threshold: 0.5 });
-    treeImages.forEach(img => {
+    searchImages.forEach(img => {
         const media = img.closest('a');
         if (!media) {
             return;
         }
-        const svg = buildTree();
-        svg.style.padding = getComputedStyle(img).padding;
-        media.classList.add('has-tree-draw');
+        const svg = buildSearch();
+        media.classList.add('has-search-draw');
         media.appendChild(svg);
-        treeObserver.observe(svg);
+        searchObserver.observe(svg);
     });
 
     // ---------- Vesuvius: a scan line inks in the letters ----------

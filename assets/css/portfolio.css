@@ -80,22 +80,22 @@
 /* Cards lift on hover, and their image zooms a touch. */
 .featured-card,.collection-card {transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s ease,border-color .25s ease}
 .featured-media,.collection-media {overflow:hidden}
-.featured-media img,.collection-media img,.tree-draw {transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.featured-media img,.collection-media img,.search-draw {transition:transform .45s cubic-bezier(.2,.7,.2,1)}
 @media (hover:hover){
 .featured-card:hover,.collection-card:hover {transform:translateY(-3px);box-shadow:0 14px 32px -14px rgba(15,39,66,.28),0 4px 10px -6px rgba(15,39,66,.12)}
-.featured-card:hover .featured-media img,.collection-card:hover .collection-media img,.featured-card:hover .tree-draw,.collection-card:hover .tree-draw {transform:scale(1.035)}
+.featured-card:hover .featured-media img,.collection-card:hover .collection-media img,.featured-card:hover .search-draw,.collection-card:hover .search-draw {transform:scale(1.035)}
 }
 .featured-card:focus-within,.collection-card:focus-within {box-shadow:0 14px 32px -14px rgba(15,39,66,.28)}
 @media (prefers-color-scheme:dark){.featured-card:hover,.collection-card:hover,.featured-card:focus-within,.collection-card:focus-within{box-shadow:0 16px 36px -14px rgba(0,0,0,.6)}}
 
-/* The model-search tree draws itself: root, then each edge and the node it reaches. */
-.has-tree-draw {position:relative}
-.tree-draw {position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;pointer-events:none}
-.tree-node {opacity:0;transform:scale(.6)}
-.tree-head {opacity:0}
-.is-drawing .tree-node {opacity:1;transform:none;transition:opacity .3s ease calc(var(--step)*.28s),transform .45s cubic-bezier(.3,1.5,.5,1) calc(var(--step)*.28s)}
-.is-drawing .tree-edge path:first-child {stroke-dashoffset:0 !important;transition:stroke-dashoffset .3s ease-in calc(var(--step)*.28s - .05s)}
-.is-drawing .tree-head {opacity:1;transition:opacity .1s linear calc(var(--step)*.28s + .2s)}
+/* Model search: the Bayesian optimization path draws itself, ring by ring, ending on a star. */
+.has-search-draw {position:relative}
+.search-draw {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.search-arc {stroke-dasharray:1;stroke-dashoffset:1}
+.search-node {opacity:0;transform:scale(.4)}
+.is-drawing .search-arc {stroke-dashoffset:0;transition:stroke-dashoffset .2s ease-in calc(var(--step)*.13s)}
+.is-drawing .search-node {opacity:1;transform:none;transition:opacity .2s ease calc(var(--step)*.13s),transform .35s cubic-bezier(.3,1.6,.5,1) calc(var(--step)*.13s)}
+.is-drawing .search-star {transition-duration:.3s,.6s}
 
 /* Sections rise and fade in once. */
 .reveal-on-scroll {opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
@@ -157,7 +157,7 @@
 .work-row-description {font-size:.94rem;line-height:1.55;color:var(--color-card-text);margin:0 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .work-row .collection-action {min-height:36px;font-size:.9rem}
 .work-row:hover,.work-row:focus-within {transform:translateY(-2px);box-shadow:0 12px 28px -14px rgba(15,39,66,.25)}
-.work-row:hover .work-row-media img {transform:scale(1.04)}
+.work-row:hover .work-row-media img,.work-row:hover .search-draw {transform:scale(1.04)}
 @media (prefers-color-scheme:dark){.work-row:hover,.work-row:focus-within{box-shadow:0 14px 32px -14px rgba(0,0,0,.6)}}
 @media (prefers-reduced-motion:reduce){.work-row,.work-row-media img{transition:none}.work-row:hover,.work-row:hover .work-row-media img{transform:none}}
 @media(max-width:991px){.work-list{grid-template-columns:1fr}}
@@ -184,4 +184,4 @@
 /* Set by page-motion.js while the page scrolls, so cards passing under the cursor do not each animate a hover.
    Only the hover styles are held back; the cards stay clickable. */
 .is-scrolling .featured-card:hover:not(:focus-within),.is-scrolling .work-row:hover:not(:focus-within) {transform:none;box-shadow:none}
-.is-scrolling .featured-card:hover .featured-media img,.is-scrolling .featured-card:hover .tree-draw,.is-scrolling .work-row:hover .work-row-media img {transform:none}
+.is-scrolling .featured-card:hover .featured-media img,.is-scrolling .featured-card:hover .search-draw,.is-scrolling .work-row:hover .search-draw,.is-scrolling .work-row:hover .work-row-media img {transform:none}

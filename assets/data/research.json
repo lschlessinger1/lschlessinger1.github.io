@@ -51,8 +51,10 @@
   {
     "title": "Automated model search",
     "description": "A method combining Bayesian optimization and genetic programming to search Gaussian process kernels.",
-    "imgSrc": "assets/img/kernel_encoding_example.png",
-    "imgAlt": "Compositional kernel encoding",
+    "imgSrc": "assets/img/model-search.png",
+    "imgAlt": "Map of 184 Gaussian process kernels built from the kernel grammar and fitted to Mauna Loa CO2, shaded by model evidence, with the Bayesian optimization path that searched them and a star on the best model found",
+    "thumbnailSrc": "assets/img/model-search-thumbnail.webp",
+    "imageClass": "result-fill",
     "link": "https://meta-learn.github.io/2019/papers/metalearn2019-schlessinger.pdf",
     "linkText": "View paper",
     "featured": {
@@ -67,8 +69,10 @@
   {
     "title": "Evolutionary kernel search",
     "description": "My WashU master's project, an automated kernel search with evolutionary algorithms.",
-    "imgSrc": "assets/img/kernel_tree.png",
-    "imgAlt": "Kernel tree",
+    "imgSrc": "assets/img/kernel-evolution.png",
+    "imgAlt": "Airline passenger forecasts from an evolutionary kernel search: the first generation's kernels scatter, the last generation's converge on the held-out data",
+    "thumbnailSrc": "assets/img/kernel-evolution-thumbnail.webp",
+    "imageClass": "result-fill",
     "link": "https://github.com/lschlessinger1/MS-project/blob/master/reports/defense/report/project_report.pdf",
     "linkText": "View paper",
     "id": "evolutionary-kernel-search",
