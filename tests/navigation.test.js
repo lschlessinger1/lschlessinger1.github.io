@@ -6,118 +6,125 @@ const vm = require('node:vm');
 
 const SOURCE = fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'main.js'), 'utf8');
 
-function bootNavigation({ expanded = false, transition } = {}) {
-    let hideCalls = 0;
-    let collapseOptions;
-    let link = {};
-    let classes = new Set(transition ? ['collapsing'] : expanded ? ['show'] : []);
-    let toggleExpanded = transition === 'opening' || expanded;
-
-    class FakeElement extends EventTarget {
-        closest(selector) {
-            assert.equal(selector, 'a[href^="#"]');
-            return link;
-        }
+class FakeElement extends EventTarget {
+    constructor(classes = []) {
+        super();
+        this.classes = new Set(classes);
+        this.attributes = {};
+        this.style = {};
+        this.classList = {
+            add: (...names) => names.forEach(name => this.classes.add(name)),
+            remove: (...names) => names.forEach(name => this.classes.delete(name)),
+            contains: name => this.classes.has(name)
+        };
     }
+    getAttribute(name) { return this.attributes[name] ?? null; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+}
 
-    const collapseEl = new FakeElement();
-    collapseEl.classList = {
-        contains: (className) => classes.has(className)
-    };
+function bootMenu({ duration = '0.35s' } = {}) {
+    const menu = new FakeElement(['collapse', 'navbar-collapse']);
+    menu.scrollHeight = 240;
+    Object.defineProperty(menu, 'offsetHeight', { get: () => parseFloat(menu.style.height) || 0 });
+    menu.getBoundingClientRect = () => ({ height: menu.classes.has('show') ? 240 : parseFloat(menu.style.height) || 0 });
+    const toggle = new FakeElement(['navbar-toggler']);
+    toggle.setAttribute('aria-expanded', 'false');
+    const link = new FakeElement();
+    link.closest = selector => (selector === 'a[href^="#"]' ? link : null);
+    const other = new FakeElement();
+    other.closest = () => null;
+    let shown = 0;
+    menu.addEventListener('menu:shown', () => { shown += 1; });
 
     const document = {
-        addEventListener(eventName, listener) {
-            if (eventName === 'DOMContentLoaded') listener();
-        },
+        addEventListener(name, listener) { if (name === 'DOMContentLoaded') listener(); },
+        getElementById: id => ({ navbarCollapse: menu, 'copyright-year': { textContent: '' } })[id] ?? null,
         querySelector(selector) {
-            assert.equal(selector, '[data-bs-target="#navbarCollapse"]');
-            return {
-                getAttribute(name) {
-                    assert.equal(name, 'aria-expanded');
-                    return String(toggleExpanded);
-                }
-            };
-        },
-        getElementById(id) {
-            if (id === 'navbarCollapse') return collapseEl;
-            if (id === 'main-navbar') return { querySelectorAll: () => [] };
-            if (id === 'copyright-year') return { textContent: '' };
-            return null;
+            assert.equal(selector, '[aria-controls="navbarCollapse"]');
+            return toggle;
         }
     };
+    const timers = [];
+    vm.runInNewContext(SOURCE, {
+        Date, document, Element: FakeElement, Event,
+        getComputedStyle: () => ({ transitionDuration: duration }),
+        setTimeout: fn => { timers.push(fn); return timers.length; },
+        clearTimeout: () => {}
+    });
 
-    const window = {
-        bootstrap: {
-            Collapse: {
-                getOrCreateInstance(element, options) {
-                    assert.equal(element, collapseEl);
-                    collapseOptions = options;
-                    return { hide: () => { hideCalls += 1; } };
-                }
-            }
-        }
+    const endTransition = () => {
+        const event = new Event('transitionend');
+        event.propertyName = 'height';
+        Object.defineProperty(event, 'target', { value: menu });
+        menu.dispatchEvent(event);
     };
-
-    vm.runInNewContext(SOURCE, { Date, document, Element: FakeElement, window });
-
+    const tap = target => {
+        const event = new Event('click', { cancelable: true });
+        Object.defineProperty(event, 'target', { value: target });
+        menu.dispatchEvent(event);
+        return event.defaultPrevented;
+    };
     return {
-        click({ internalLink = true } = {}) {
-            link = internalLink ? {} : null;
-            const event = new Event('click', { cancelable: true });
-            collapseEl.dispatchEvent(event);
-            return { collapseOptions, hideCalls, prevented: event.defaultPrevented };
-        },
-        finishOpening() {
-            classes = new Set(['show']);
-            toggleExpanded = true;
-            collapseEl.dispatchEvent(new Event('shown.bs.collapse'));
-            return { collapseOptions, hideCalls };
-        }
+        menu, toggle, link, other, endTransition, tap,
+        shown: () => shown,
+        state: () => [...menu.classes].filter(name => ['collapse', 'collapsing', 'show'].includes(name)).sort().join(' ')
     };
 }
 
-test('an expanded mobile menu closes without suppressing native fragment navigation', () => {
-    const result = bootNavigation({ expanded: true }).click();
+test('the toggle opens the menu with a height transition and closes it again', () => {
+    const nav = bootMenu();
+    nav.toggle.dispatchEvent(new Event('click'));
+    assert.equal(nav.toggle.getAttribute('aria-expanded'), 'true');
+    assert.equal(nav.state(), 'collapsing');
+    assert.equal(nav.menu.style.height, '240px');
+    nav.endTransition();
+    assert.equal(nav.state(), 'collapse show');
+    assert.equal(nav.menu.style.height, '');
+    assert.equal(nav.shown(), 1);
 
-    assert.equal(result.collapseOptions.toggle, false);
-    assert.equal(result.hideCalls, 1);
-    assert.equal(result.prevented, false);
+    nav.toggle.dispatchEvent(new Event('click'));
+    assert.equal(nav.toggle.getAttribute('aria-expanded'), 'false');
+    assert.equal(nav.state(), 'collapsing');
+    assert.equal(nav.menu.style.height, '0px');
+    nav.endTransition();
+    assert.equal(nav.state(), 'collapse');
 });
 
-test('a collapsed navigation does not create a redundant Collapse instance', () => {
-    const result = bootNavigation({ expanded: false }).click();
-
-    assert.equal(result.collapseOptions, undefined);
-    assert.equal(result.hideCalls, 0);
-    assert.equal(result.prevented, false);
+test('picking a section closes an open menu without suppressing native fragment navigation', () => {
+    const nav = bootMenu();
+    nav.toggle.dispatchEvent(new Event('click'));
+    nav.endTransition();
+    assert.equal(nav.tap(nav.link), false);
+    assert.equal(nav.toggle.getAttribute('aria-expanded'), 'false');
+    nav.endTransition();
+    assert.equal(nav.state(), 'collapse');
 });
 
-test('a section selected during opening closes after the transition without preventing navigation', () => {
-    const navigation = bootNavigation({ transition: 'opening' });
-    const result = navigation.click();
-
-    assert.equal(result.hideCalls, 0);
-    assert.equal(result.prevented, false);
-    assert.equal(navigation.finishOpening().hideCalls, 1);
-    assert.equal(navigation.finishOpening().hideCalls, 1, 'later openings stay open');
+test('picking a section while the menu is still opening closes it', () => {
+    const nav = bootMenu();
+    nav.toggle.dispatchEvent(new Event('click'));
+    nav.tap(nav.link);
+    nav.endTransition();
+    assert.equal(nav.state(), 'collapse');
+    assert.equal(nav.toggle.getAttribute('aria-expanded'), 'false');
+    assert.equal(nav.shown(), 0);
 });
 
-test('repeated section taps during opening queue only one close', () => {
-    const navigation = bootNavigation({ transition: 'opening' });
-    navigation.click();
-    navigation.click();
-
-    assert.equal(navigation.finishOpening().hideCalls, 1);
+test('clicks outside section links and taps on a closed menu change nothing', () => {
+    const nav = bootMenu();
+    nav.tap(nav.link);
+    assert.equal(nav.state(), 'collapse');
+    nav.toggle.dispatchEvent(new Event('click'));
+    nav.endTransition();
+    nav.tap(nav.other);
+    assert.equal(nav.state(), 'collapse show');
 });
 
-test('a section selected during closing does not close a later opening', () => {
-    const navigation = bootNavigation({ transition: 'closing' });
-    assert.equal(navigation.click().hideCalls, 0);
-    assert.equal(navigation.finishOpening().hideCalls, 0);
-});
-
-test('clicks outside section links do not queue a close', () => {
-    const navigation = bootNavigation({ transition: 'opening' });
-    navigation.click({ internalLink: false });
-    assert.equal(navigation.finishOpening().hideCalls, 0);
+test('with reduced motion the menu opens and closes at once', () => {
+    const nav = bootMenu({ duration: '0s' });
+    nav.toggle.dispatchEvent(new Event('click'));
+    assert.equal(nav.state(), 'collapse show');
+    assert.equal(nav.shown(), 1);
+    nav.toggle.dispatchEvent(new Event('click'));
+    assert.equal(nav.state(), 'collapse');
 });

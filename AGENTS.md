@@ -7,7 +7,7 @@ Personal portfolio website (louschlessinger.com) hosted on GitHub Pages. Static 
 ## Tech Stack
 
 - HTML5, CSS3, vanilla JavaScript (latest ECMAScript)
-- Bootstrap 5.3.6, self-hosted from npm in `assets/vendor/bootstrap/` (CSS trimmed with PurgeCSS)
+- Bootstrap 5.3.6 CSS only, self-hosted from npm in `assets/vendor/bootstrap/` (trimmed with PurgeCSS); no Bootstrap JavaScript (`main.js` runs the mobile menu)
 - Inline SVG icons
 - Node.js tooling for linting, tests, content generation, and image optimization
 
@@ -20,19 +20,20 @@ Personal portfolio website (louschlessinger.com) hosted on GitHub Pages. Static 
 - `npm run lint:js` — ESLint only
 - `npm test` — run navigation and SEO regression tests with `node:test`
 - `npm run build` — render project/research cards from JSON into `index.html` and regenerate `llms.txt` and `sitemap.xml` (run after editing `assets/data/*.json`)
-- `npm run build:vendor` — copy Bootstrap JS and write the trimmed Bootstrap CSS into `assets/vendor/bootstrap/` (run after using a Bootstrap class `index.html` did not use before, or after upgrading Bootstrap)
+- `npm run build:vendor` — write the trimmed Bootstrap CSS into `assets/vendor/bootstrap/` (run after using a Bootstrap class `index.html` did not use before, or after upgrading Bootstrap)
 - `npm run build:thumbnails` — write the 360/720px WebP variants of every card thumbnail and the `-view.webp` copies the Enlarge viewer loads (run after adding or regenerating an image, then `npm run build`)
 - `npm run build:icons` — regenerate favicons
 - `npm run build:social` — generate the 1200×630 social preview image
 - `npm run validate:social` — validate the committed social preview dimensions and format
 - `node tools/generate-webp.js <image-paths>` — generate WebP variants
+- `./tools/subset-font.sh` — rebuild `assets/fonts/inter-latin-wght.woff2` from `tools/fonts/inter-latin-wght.source.woff2`, keeping ASCII, Latin-1 and common punctuation (needs `pip install fonttools brotli`); run it if new copy uses other characters
 - `node tools/bench-motion.js [--dir <path>] [--headed] [--throttle 4]` — measure scroll and hero-cursor smoothness (dropped frames, style/layout time); needs `npm i --no-save playwright`. Compare a checkout of `master` against your branch with `--dir`
 
 ## Project Structure
 
 - `index.html` — single-page site with Bootstrap layout
 - `assets/css/main.css` — custom styles with CSS custom properties
-- `assets/js/` — `main.js` (mobile-menu collapse, scrollspy `aria-current` sync, copyright year), `navigation-highlight.js`, `image-viewer.js`, `ink-reveal.js` (hero ink layer) and `page-motion.js` (section reveal, model-search tree, footer ping-pong)
+- `assets/js/` — `main.js` (mobile menu open/close with Bootstrap's collapse classes, copyright year), `navigation-highlight.js`, `image-viewer.js`, `ink-reveal.js` (hero ink layer) and `page-motion.js` (section reveal, model-search tree, footer ping-pong)
 - `assets/data/` — `projects.json` and `research.json`, rendered into `index.html` at build time
 - `llms.txt` — generated Markdown summary for AI agents (from the JSON data + ProfilePage/Person JSON-LD); do not edit by hand
 - `assets/img/` — portfolio images (PNG/JPG with WebP variants)
