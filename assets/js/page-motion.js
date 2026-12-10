@@ -4,7 +4,7 @@
 // - the kernel tree on the Automated model search cards draws itself,
 // - a scan line inks in the letters on the Vesuvius scroll image,
 // - a ping-pong ball bounces across the footer (click the © line for another),
-// - card hover effects pause while the page is scrolling.
+// - card hover effects pause while the page is scrolling (cards stay clickable).
 // Everything is skipped when the visitor prefers reduced motion.
 (() => {
     'use strict';
@@ -17,8 +17,9 @@
 
     // ---------- No hover effects mid-scroll ----------
     // Cards slide under a resting cursor while the page scrolls; each one
-    // would lift, cast a shadow and zoom its image for a frame or two. Pause
-    // hover on them until scrolling stops (see .is-scrolling in portfolio.css).
+    // would lift, cast a shadow and zoom its image for a frame or two. Hold
+    // back those hover styles until scrolling stops (see .is-scrolling in
+    // portfolio.css); clicks still reach the cards.
     const root = document.documentElement;
     let scrollTimer = 0;
     window.addEventListener('scroll', () => {
