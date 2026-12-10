@@ -21,7 +21,7 @@ Personal portfolio website (louschlessinger.com) hosted on GitHub Pages. Static 
 - `npm test` — run navigation and SEO regression tests with `node:test`
 - `npm run build` — render project/research cards from JSON into `index.html` and regenerate `llms.txt` and `sitemap.xml` (run after editing `assets/data/*.json`)
 - `npm run build:vendor` — copy Bootstrap JS and write the trimmed Bootstrap CSS into `assets/vendor/bootstrap/` (run after using a Bootstrap class `index.html` did not use before, or after upgrading Bootstrap)
-- `npm run build:thumbnails` — write the 360/720px WebP variants of every card thumbnail (run after adding or regenerating a thumbnail, then `npm run build`)
+- `npm run build:thumbnails` — write the 360/720px WebP variants of every card thumbnail and the `-view.webp` copies the Enlarge viewer loads (run after adding or regenerating an image, then `npm run build`)
 - `npm run build:icons` — regenerate favicons
 - `npm run build:social` — generate the 1200×630 social preview image
 - `npm run validate:social` — validate the committed social preview dimensions and format
@@ -50,7 +50,7 @@ Personal portfolio website (louschlessinger.com) hosted on GitHub Pages. Static 
 ## Key Patterns
 
 - Project/research cards rendered from JSON into static HTML at build time (`tools/build-content.js`)
-- WebP image optimization with fallback to original formats; card thumbnails ship 360/720px variants with `srcset`/`sizes`
+- WebP image optimization with fallback to original formats; card thumbnails ship 360/720px variants with `srcset`/`sizes`; the Enlarge viewer loads a web-sized `-view.webp` (`data-view-src`) while the link still opens the original
 - Performance: Google Analytics loads after the `load` event when the browser is idle, all scripts use `defer`, and no third-party origin is needed before first paint
 - Navigation behavior covered by `node:test` regression tests
 - Social sharing uses a generated and validated 1200×630 PNG

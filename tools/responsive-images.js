@@ -18,4 +18,15 @@ function variantPath(source, width) {
     return source.replace(/\.[a-z]+$/i, `-${width}.webp`);
 }
 
-module.exports = { thumbnailSource, VARIANT_WIDTHS, variantPath };
+// The Enlarge viewer fits the image inside a dialog at most 1200 CSS px wide,
+// and at most about 800 CSS px tall, so a WebP within 2400x1600 stays sharp
+// on 2x screens while avoiding multi-megabyte PNG originals. The original
+// stays the link target.
+const VIEWER_MAX_WIDTH = 2400;
+const VIEWER_MAX_HEIGHT = 1600;
+
+function viewerPath(imgSrc) {
+    return /\.(png|jpe?g)$/i.test(imgSrc) ? imgSrc.replace(/\.[a-z]+$/i, '-view.webp') : null;
+}
+
+module.exports = { thumbnailSource, VARIANT_WIDTHS, variantPath, VIEWER_MAX_WIDTH, VIEWER_MAX_HEIGHT, viewerPath };

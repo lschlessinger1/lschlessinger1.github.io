@@ -20,7 +20,7 @@ const ROOT = path.resolve(__dirname, '..');
 const INDEX = path.join(ROOT, 'index.html');
 const LLMS = path.join(ROOT, 'llms.txt');
 const SITEMAP = path.join(ROOT, 'sitemap.xml');
-const { thumbnailSource, VARIANT_WIDTHS, variantPath } = require('./responsive-images');
+const { thumbnailSource, VARIANT_WIDTHS, variantPath, viewerPath } = require('./responsive-images');
 // Rendered slot widths (see assets/css/portfolio.css): featured cards are a
 // third of the container on desktop, 36% beside the text on tablets and full
 // width on phones; compact row thumbnails are 176px (112px on phones).
@@ -88,7 +88,10 @@ function renderMedia(item, prefix) {
             ? `<source srcset="${attrUrl(webp)}" type="image/webp">` : '';
     }
     const visual = `<picture>${source}<img src="${attrUrl(thumbnail)}" alt="${alt}" width="600" height="340" loading="lazy" decoding="async"></picture>`;
-    return `<a class="${prefix}-media result-image ${escapeHtml(item.imageClass || '')}" href="${src}" data-image data-title="${title}" data-alt="${alt}" aria-label="Enlarge image: ${title}">${visual}<span class="enlarge-image" aria-hidden="true">Enlarge</span></a>`;
+    // The viewer loads a web-sized copy; the link still opens the original.
+    const view = viewerPath(item.imgSrc);
+    const viewAttr = view && fs.existsSync(path.join(ROOT, view)) ? ` data-view-src="${attrUrl(view)}"` : '';
+    return `<a class="${prefix}-media result-image ${escapeHtml(item.imageClass || '')}" href="${src}" data-image${viewAttr} data-title="${title}" data-alt="${alt}" aria-label="Enlarge image: ${title}">${visual}<span class="enlarge-image" aria-hidden="true">Enlarge</span></a>`;
 }
 
 // Selected work: a large card with its own featured description.
