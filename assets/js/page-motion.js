@@ -100,7 +100,7 @@
         const watcher = new MutationObserver(move);
         links.forEach(link => watcher.observe(link, { attributes: true, attributeFilter: ['class'] }));
         window.addEventListener('resize', move);
-        document.getElementById('navbarCollapse')?.addEventListener('shown.bs.collapse', () => {
+        document.getElementById('navbarCollapse')?.addEventListener('menu:shown', () => {
             placed = false;
             move();
         });
