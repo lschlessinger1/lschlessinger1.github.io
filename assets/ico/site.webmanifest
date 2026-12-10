@@ -3,17 +3,17 @@
   "short_name": "Lou S.",
   "icons": [
     {
-      "src": "android-chrome-192x192.png?v=ls-pencil-1",
+      "src": "android-chrome-192x192.png?v=ls-ink-2",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "android-chrome-512x512.png?v=ls-pencil-1",
+      "src": "android-chrome-512x512.png?v=ls-ink-2",
       "sizes": "512x512",
       "type": "image/png"
     }
   ],
-  "theme_color": "#111827",
+  "theme_color": "#0f2742",
   "background_color": "#FFFFFF",
   "display": "standalone"
 }

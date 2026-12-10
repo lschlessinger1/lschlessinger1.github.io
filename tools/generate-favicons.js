@@ -5,20 +5,27 @@ const sharp = require('sharp');
 
 const ICONS = path.resolve(__dirname, '../assets/ico');
 
+// favicon.svg is the master: modern browsers load it directly and every
+// raster icon below is rendered from it.
+async function render(svg, size) {
+    return sharp(Buffer.from(svg), { density: 72 * size / 64 * 4 })
+        .resize(size, size)
+        .png({ palette: true, quality: 100, compressionLevel: 9, effort: 10 })
+        .toBuffer();
+}
+
 async function main() {
-    // Trim the approved artwork's whitespace without redrawing its pencil strokes.
-    const source = sharp(path.join(ICONS, 'ls-pencil-source.png'))
-        .extract({ left: 262, top: 243, width: 760, height: 760 });
+    const svg = await fs.readFile(path.join(ICONS, 'favicon.svg'), 'utf8');
+    // iOS rounds the corners itself, so the touch icon fills the square.
+    const square = svg.replace(/ rx="[\d.]+"/, '');
+
     const pngs = new Map();
-    for (const size of [16, 32, 48, 180, 192, 512]) {
-        pngs.set(size, await source.clone().resize(size, size).png().toBuffer());
-    }
-    for (const [name, size] of [
-        ['favicon-16x16.png', 16], ['favicon-32x32.png', 32],
-        ['apple-touch-icon.png', 180], ['android-chrome-192x192.png', 192],
-        ['android-chrome-512x512.png', 512]
-    ]) {
-        await fs.writeFile(path.join(ICONS, name), pngs.get(size));
+    for (const size of [16, 32, 48]) pngs.set(size, await render(svg, size));
+    await fs.writeFile(path.join(ICONS, 'favicon-16x16.png'), pngs.get(16));
+    await fs.writeFile(path.join(ICONS, 'favicon-32x32.png'), pngs.get(32));
+    await fs.writeFile(path.join(ICONS, 'apple-touch-icon.png'), await render(square, 180));
+    for (const size of [192, 512]) {
+        await fs.writeFile(path.join(ICONS, `android-chrome-${size}x${size}.png`), await render(svg, size));
     }
 
     // ICO directory followed by PNG frames, supported by modern icon readers.
@@ -31,7 +38,7 @@ async function main() {
         const entry = 6 + index * 16;
         directory[entry] = directory[entry + 1] = size;
         directory.writeUInt16LE(1, entry + 4);
-        directory.writeUInt16LE(24, entry + 6);
+        directory.writeUInt16LE(32, entry + 6);
         directory.writeUInt32LE(pngs.get(size).length, entry + 8);
         directory.writeUInt32LE(offset, entry + 12);
         offset += pngs.get(size).length;
@@ -39,7 +46,7 @@ async function main() {
     await fs.writeFile(path.join(ICONS, 'favicon.ico'), Buffer.concat([
         directory, ...sizes.map(size => pngs.get(size))
     ]));
-    console.log('Generated LS pencil favicon, touch icon, and manifest icons.');
+    console.log('Generated favicon.ico, PNG favicons, touch icon, and manifest icons from favicon.svg.');
 }
 
 main().catch(error => {
