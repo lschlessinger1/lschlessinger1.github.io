@@ -61,8 +61,8 @@ async function main() {
     for (let run = 0; run < RUNS; run++) {
         const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
         const page = await context.newPage();
-        // Analytics would add network noise; the page queues gtag calls without it.
-        await page.route(/googletagmanager|google-analytics|analytics\.google/, route => route.abort());
+        // Analytics would add network noise; the page works without it.
+        await page.route(/gc\.zgo\.at|goatcounter/, route => route.abort());
         const cdp = await context.newCDPSession(page);
         await page.goto(url, { waitUntil: 'networkidle' });
         if (CSS) await page.addStyleTag({ content: CSS });
