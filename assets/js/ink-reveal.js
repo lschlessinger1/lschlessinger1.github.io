@@ -1277,9 +1277,7 @@
 
     const block = className => Object.assign(document.createElement('div'), { className });
     const track = block('ink-track'); // the ideas
-    const web = block('ink-track'); // their links and tiles, which fade out behind the name
-    const view = block('ink-view');
-    view.append(web);
+    const web = block('ink-track'); // their links and tiles
     const SCAN = layer.querySelector('.ink-scan');
     let items = [];
     let loop = 0; // px before the ideas repeat
@@ -1367,25 +1365,31 @@
     };
 
     function drawLink([a, b], px) {
-        // Walk the geodesic from a to b, leaving gaps where it would cross an idea.
+        // Walk the geodesic from a to b, stopping short of both. A link that would
+        // cross another idea is left out.
         const c = apply(shift([-a.z[0], -a.z[1]]), b.z);
         const r = Math.hypot(...c);
         const back = shift(a.z);
         const steps = 48;
-        let d = '';
-        let pen = false;
+        const drawn = [];
         for (let i = 0; i <= steps; i++) {
             const s = Math.tanh(Math.atanh(r) * i / steps) / r;
             const [x, y] = px(toStrip(apply(back, [c[0] * s, c[1] * s])));
-            const blocked = items.some(o => Math.abs(y - o.y) < o.h / 2 + 4 && Math.abs(x - o.x) < o.w / 2 + 6);
-            if (!blocked) {
-                d += `${pen ? 'L' : 'M'}${f(x)} ${f(y)}`;
+            const over = items.find(o => Math.abs(y - o.y) < o.h / 2 + 4 && Math.abs(x - o.x) < o.w / 2 + 6);
+            if (!over) {
+                drawn.push([x, y]);
+            } else if (over !== a && over !== b) {
+                return null;
             }
-            pen = !blocked;
         }
+        if (drawn.length < 2) {
+            return null;
+        }
+        const d = `M${drawn.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}`;
         // The second path is the pulse that runs along the link on hover.
-        const el = shape('ink-link', `<path d="${d}"/><path class="ink-pulse" pathLength="1" d="${d}"/>`);
-        return { el, ends: [a, b], x: (a.x + b.x) / 2, home: (a.x + b.x) / 2, reach: Math.abs(a.x - b.x) / 2 };
+        const dots = [drawn[0], drawn.at(-1)].map(([x, y]) => `<circle cx="${f(x)}" cy="${f(y)}" r="1.8"/>`).join('');
+        const el = shape('ink-link', `<path d="${d}"/>${dots}<path class="ink-pulse" pathLength="1" d="${d}"/>`);
+        return { el, ends: [a, b], x: (a.x + b.x) / 2, home: (a.x + b.x) / 2, points: drawn.filter((p, i) => i % 4 === 0) };
     }
 
     const words = { half: 0, y: 0, tall: 0 }; // the name and tagline, from the middle of the banner
@@ -1462,7 +1466,7 @@
 
         track.textContent = '';
         web.textContent = '';
-        layer.append(view, track);
+        layer.append(web, track);
         items = [...assign(spots)].map(([name, spot]) => {
             const el = makeFragment(...IDEAS.get(name));
             track.append(el);
@@ -1475,7 +1479,7 @@
             const fit = Math.min(1.5, 150 / w, 88 / h);
             // Writing stays readable even in the small tiles.
             const scale = Math.max(fit * item.size, item.el.classList.contains('ink-drawing') ? 0 : Math.min(fit, 0.8));
-            Object.assign(item, { w: w * scale, h: h * scale, reach: w * scale / 2 });
+            Object.assign(item, { w: w * scale, h: h * scale });
             const { style } = item.el;
             style.top = `${f(item.y)}px`;
             style.setProperty('--s', f(scale));
@@ -1487,11 +1491,11 @@
             style.setProperty('--d', `${Math.round(item.delay)}ms`);
             listen(item);
         });
-        const links = join().map(pair => drawLink(pair, px));
+        const links = join().map(pair => drawLink(pair, px)).filter(Boolean);
         links.forEach(link => {
             web.append(link.el);
             link.ends.forEach((item, i) => {
-                (item.links ??= []).push([link.el, i === 1]);
+                (item.links ??= []).push([link.el, i === 1, link.ends[1 - i]]);
             });
         });
         const cells = items.map(item => {
@@ -1504,12 +1508,19 @@
             m.turn = null;
         });
         layer.innerHTML = drawTiling(px);
-        layer.append(view, track);
+        layer.append(web, track);
         if (SCAN) {
             layer.append(SCAN);
         }
         slide(0);
     }
+
+    // How clear of the name a box is, from 0 (touching) to 1 and up.
+    const clearance = (x, y, halfW, halfH) => Math.max(
+        (Math.abs(x) - words.half - halfW) / 70,
+        (Math.abs(y - words.y) - words.tall - halfH) / 26
+    );
+    const step = t => Math.round(sm(t) * 16) / 16;
 
     // Move the strip by dx, and bring round whatever has left the view.
     function slide(dx) {
@@ -1531,14 +1542,24 @@
                 }
             }
             if (m.strength) {
-                // Near the name an idea fades out as a whole.
-                const gap = Math.max((Math.abs(m.x + offset) - words.half - m.w / 2) / 70, (Math.abs(m.y - words.y) - words.tall - m.h / 2) / 26);
-                const fade = Math.round(sm(gap) * 16) / 16;
+                // Near the name, or at the edge of the screen, an idea fades out as a whole.
+                const inside = (width / 2 - Math.abs(m.x + offset) - m.w / 2) / (width < 768 ? 24 : 40);
+                const fade = step(Math.min(inside, clearance(m.x + offset, m.y, m.w / 2, m.h / 2)));
                 if (fade !== m.fade) {
                     m.fade = fade;
                     m.el.style.setProperty('--f', fade);
                     m.el.style.setProperty('--a', f(m.strength * fade));
                     m.el.classList.toggle('is-faded', fade < 0.3);
+                }
+            } else if (m.points) {
+                // A link shows only as much as the fainter of the ideas it joins,
+                // and not at all if it would run behind the name.
+                const dx = offset - turnsAway * loop;
+                const least = Math.min(...m.ends.map(end => end.fade));
+                const fade = least && Math.min(least, step(Math.min(...m.points.map(([x, y]) => clearance(x + dx, y, 0, 0)))));
+                if (fade !== m.fade) {
+                    m.fade = fade;
+                    m.el.style.setProperty('--f', fade);
                 }
             }
         });
@@ -1559,10 +1580,14 @@
         });
     };
 
+    // The other ideas step back while one has the attention.
+    const hush = () => layer.classList.toggle('is-hushed', Boolean(hot || focus));
+
     function release() {
         if (focus) {
             const item = focus;
             focus = null;
+            hush();
             clearTimeout(item.timer);
             item.el.classList.remove('is-active');
             if (item !== hot) {
@@ -1577,12 +1602,14 @@
                 stopPreview();
                 item.el.classList.add('is-in');
                 hot = item;
+                hush();
                 light(item, true);
             }
         });
         item.el.addEventListener('mouseleave', () => {
             if (hot === item) {
                 hot = null;
+                hush();
             }
             if (focus !== item) {
                 light(item, false);
@@ -1594,6 +1621,7 @@
         release();
         stopPreview();
         focus = item;
+        hush();
         item.el.classList.add('is-in', 'is-active');
         light(item, true);
         item.timer = setTimeout(release, 5000);
@@ -1709,11 +1737,13 @@
         later(showAll, SCAN_MS + 900);
     }
 
-    // Once per visit, one idea plays by itself to show that they move.
+    // Once per visit, a short train of thought plays by itself: one idea, then
+    // one it is linked to, then another.
+    const THOUGHTS = 3;
+    const thoughts = [];
     let preview = null;
     let previewed = reduceMotion;
-    function stopPreview() {
-        previewed = true;
+    function endThought() {
         if (preview) {
             const item = preview;
             preview = null;
@@ -1721,21 +1751,35 @@
             light(item, false);
         }
     }
+    function stopPreview() {
+        previewed = true;
+        endThought();
+    }
     function startPreview() {
         if (previewed || document.hidden || window.scrollY > hero.clientHeight / 3) {
             return;
         }
-        // The largest one that is clear of the name and fully in view.
-        const clear = item => {
-            const x = Math.abs(item.x + offset);
-            return x + item.w / 2 < width / 2 - 8 && (width < 768 || x - item.w / 2 > width * 0.24);
-        };
-        preview = items.filter(clear).sort((a, b) => b.size - a.size)[0] || null;
-        if (preview) {
-            preview.el.classList.add('is-active', 'is-preview');
-            light(preview, true);
-            later(stopPreview, 4200);
+        const linked = (thoughts.at(-1)?.links || []).map(([, , other]) => other);
+        // Start beside the name, with an idea that leads somewhere.
+        const beside = item => width < 768 || Math.abs(item.x + offset) - item.w / 2 > width * 0.24;
+        const leads = item => (item.links || []).some(([, , other]) => other.fade > 0.5);
+        const next = (thoughts.length ? linked : items.filter(beside)).filter(item => item.fade > 0.5 && !thoughts.includes(item));
+        const item = next.sort((a, b) => leads(b) - leads(a) || b.size - a.size)[0];
+        if (!item) {
+            return;
         }
+        thoughts.push(item);
+        preview = item;
+        item.el.classList.add('is-active', 'is-preview');
+        light(item, true);
+        later(() => {
+            if (preview === item) {
+                endThought();
+                if (thoughts.length < THOUGHTS) {
+                    startPreview();
+                }
+            }
+        }, 3800);
     }
 
     build();
@@ -1768,6 +1812,7 @@
             stopPreview();
             release();
             hot = null;
+            hush();
             offset = 0;
             build();
             showAll();

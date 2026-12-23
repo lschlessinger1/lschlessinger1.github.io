@@ -68,7 +68,7 @@
 }
 
 .ink-link {
-    opacity: 0.38;
+    opacity: calc(0.38 * var(--f, 1));
     stroke: currentColor;
     stroke-width: 1.1;
     fill: none;
@@ -76,7 +76,12 @@
 }
 
 .ink-link.is-lit {
-    opacity: 0.95;
+    opacity: calc(0.95 * var(--f, 1));
+}
+
+.ink-link circle {
+    fill: currentColor;
+    stroke: none;
 }
 
 /* A gold pulse runs from the idea to the ones it belongs with. */
@@ -204,13 +209,25 @@
     pointer-events: none;
 }
 
+/* While one idea has the attention, the unrelated ones step back. */
+.is-hushed .ink-frag.is-in:not(:hover, .is-active, .is-linked) {
+    opacity: calc(0.45 * var(--a));
+}
+
+.is-hushed .ink-link:not(.is-lit) {
+    opacity: calc(0.16 * var(--f, 1));
+}
+
+/* A linked idea lights up and swells as the pulse reaches it. */
 .ink-frag.is-in.is-linked {
     opacity: calc(0.95 * var(--f, 1));
+    animation: ink-arrive 1.5s ease-in-out infinite;
 }
 
 .ink-frag.is-in:hover,
 .ink-frag.is-in.is-active {
     z-index: 1;
+    animation: none;
     opacity: var(--f, 1);
     transform: translate(-50%, -50%) scale(var(--big, 1));
 }
@@ -281,6 +298,11 @@
     to { stroke-dashoffset: -1; }
 }
 
+@keyframes ink-arrive {
+    0%, 60%, 100% { transform: translate(-50%, -50%) scale(var(--s, 1)); }
+    80% { transform: translate(-50%, -50%) scale(calc(1.14 * var(--s, 1))); }
+}
+
 @keyframes ink-fade {
     from { opacity: 0; }
 }
@@ -291,28 +313,9 @@
     100% { opacity: var(--a); filter: blur(0); }
 }
 
-/* Links fade out around the name; the tiles run on faintly behind it. */
-.ink-view {
-    --clear: radial-gradient(ellipse 34% 32% at 50% calc(50% + var(--nav-height) / 2), transparent 66%, #000 100%);
-    position: absolute;
-    inset: 0;
-    -webkit-mask-image: var(--clear);
-    mask-image: var(--clear);
-}
-
-@media (max-width: 1099px) {
-    .ink-view {
-        --clear: radial-gradient(ellipse 50% 30% at 50% calc(50% + var(--nav-height) / 2), transparent 65%, #000 100%);
-    }
-}
-
 @media (max-width: 767px) {
     #intro-section {
         --hero-space: 128px;
-    }
-
-    .ink-view {
-        --clear: radial-gradient(ellipse 80% 27% at 50% calc(50% + var(--nav-height) / 2), transparent 65%, #000 100%);
     }
 
     .ink-math math {
@@ -333,6 +336,10 @@
     .ink-art,
     .ink-demo {
         transition: none;
+    }
+
+    .ink-frag.is-in.is-linked {
+        animation: none;
     }
 
     .ink-link.is-lit .ink-pulse {
