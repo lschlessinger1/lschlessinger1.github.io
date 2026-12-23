@@ -35,7 +35,7 @@
     "imgSrc": "assets/img/usatt_rating_analyzer_demo.png",
     "imgAlt": "USATT rating over time from the rating analyzer",
     "link": "https://lschlessinger-usatt-rating-analyzer.hf.space",
-    "linkText": "View Project",
+    "linkText": "View project",
     "id": "usatt-rating-analyzer",
     "thumbnailSrc": "assets/img/usatt_rating_analyzer_demo-thumbnail.webp",
     "imageClass": "result-fill",
@@ -47,7 +47,7 @@
     "imgSrc": "assets/img/choco_viz.png",
     "imgAlt": "Chocolate bars grouped by cocoa content, drawn as stacks of chocolate pieces with average ratings",
     "link": "https://louschlessinger.com/Chocolate-Rating-Visualization/main.html",
-    "linkText": "View Project",
+    "linkText": "View project",
     "id": "chocolate-ratings",
     "thumbnailSrc": "assets/img/choco_viz-thumbnail.webp",
     "imageClass": "result-fill",
@@ -61,7 +61,10 @@
     "link": "https://github.com/lschlessinger1/reddit-community-detection",
     "linkText": "View on GitHub",
     "id": "reddit-community-detection",
-    "year": 2018
+    "year": 2018,
+    "coauthors": [
+      "Sam Griesemer"
+    ]
   },
   {
     "title": "Algorithm implementations",
@@ -83,7 +86,11 @@
     "id": "bayesian-stock-prediction",
     "thumbnailSrc": "assets/img/stocks-figure-thumbnail.webp",
     "imageClass": "result-fill",
-    "year": 2018
+    "year": 2018,
+    "coauthors": [
+      "Elan Miller",
+      "Jon Gross"
+    ]
   },
   {
     "title": "U.S. election cartogram",
@@ -91,7 +98,7 @@
     "imgSrc": "assets/img/electoral_map.png",
     "imgAlt": "Electoral map cartogram",
     "link": "https://louschlessinger.com/electoral-map/main.html",
-    "linkText": "View Project",
+    "linkText": "View project",
     "id": "election-cartogram",
     "thumbnailSrc": "assets/img/electoral_map-thumbnail.webp",
     "imageClass": "result-fill",
@@ -107,7 +114,10 @@
     "id": "income-prediction",
     "thumbnailSrc": "assets/img/income-thumbnail.webp",
     "imageClass": "result-fill",
-    "year": 2018
+    "year": 2018,
+    "coauthors": [
+      "Elan Miller"
+    ]
   },
   {
     "title": "Global terrorism clustering with Spark",
@@ -139,7 +149,7 @@
     "imgSrc": "assets/img/fractal_terrain_img.png",
     "imgAlt": "Procedurally generated terrain",
     "link": "https://louschlessinger.com/fractalTerrainGeneration/main.html",
-    "linkText": "View Project",
+    "linkText": "View project",
     "id": "procedural-terrain",
     "thumbnailSrc": "assets/img/fractal_terrain_img-thumbnail.webp",
     "imageClass": "result-fill",
@@ -164,7 +174,7 @@
     "imgSrc": "assets/img/snackhack.jpg",
     "imgAlt": "Snackhack dashboard",
     "link": "https://devpost.com/software/snackhack",
-    "linkText": "View Project",
+    "linkText": "View on Devpost",
     "id": "snackhack",
     "thumbnailSrc": "assets/img/snackhack-thumbnail.webp",
     "imageClass": "result-fill",

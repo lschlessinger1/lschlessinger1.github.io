@@ -44,7 +44,10 @@ test('work metadata points to unique rendered cards and the real profile author'
     for (const work of graph) {
         const id = new URL(work['@id']).hash.slice(1);
         assert.equal(html.split(`id="${id}"`).length - 1, 1, `Unique anchor for ${work.name}`);
-        assert.equal(work.author['@id'], profile.mainEntity['@id']);
+        const [author, ...coauthors] = [work.author].flat();
+        assert.equal(author['@id'], profile.mainEntity['@id']);
+        const credited = works.find(item => item.id === id).coauthors ?? [];
+        assert.deepEqual(coauthors.map(person => person.name), credited);
         assert.ok(fs.existsSync(path.join(root, work.image.slice(site.length))));
     }
 });

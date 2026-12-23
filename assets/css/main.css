@@ -433,36 +433,47 @@ h3 {
 }
 
 /* Contact */
+.contact-email {
+    margin: 0 0 24px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.contact-email a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--color-link);
+    text-underline-offset: 4px;
+}
+
 .social-btn-group {
-    padding: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    padding-bottom: 30px;
 }
 
 .social-link {
     display: inline-flex;
-    min-height: 52px;
-    min-width: 52px;
+    min-height: 48px;
     align-items: center;
-    justify-content: center;
-    margin: 0 6px;
-    border-radius: 50%;
+    gap: 10px;
+    padding: 8px 18px;
+    border: 1px solid var(--color-card-border);
+    border-radius: 999px;
     color: var(--color-social-icon);
+    background: var(--color-card-bg);
+    font-weight: 600;
     text-decoration: none;
 }
 
-.social-link:hover,
-.social-link:focus-visible,
-.social-link:visited {
-    color: var(--color-social-icon);
-}
-
-.social-link:hover,
-.social-link:focus-visible {
-    background: rgba(63, 114, 175, 0.16);
-}
-
 .social-link svg {
-    width: 44px;
-    height: 44px;
+    width: 22px;
+    height: 22px;
     flex: 0 0 auto;
 }
 

@@ -16,7 +16,10 @@
       "description": "A report comparing how overlapping patch predictions are blended for ink detection. Awarded the August 2024 Vesuvius Challenge Progress Prize.",
       "linkText": "Read the report"
     },
-    "award": "Progress Prize"
+    "award": "Progress Prize",
+    "coauthors": [
+      "Arefeh Sherafati"
+    ]
   },
   {
     "title": "Vesuvius: ink detection",
@@ -28,13 +31,16 @@
     "linkText": "View on GitHub",
     "imageClass": "result-scroll",
     "featured": {
-      "description": "I led the runner-up team in the 2023 Vesuvius Challenge, detecting ink in micro-CT scans of carbonized papyri.",
+      "description": "I led a runner-up team in the 2023 Vesuvius Challenge, detecting ink in micro-CT scans of carbonized papyri.",
       "linkText": "Explore the submission",
       "rank": 1
     },
     "id": "vesuvius-ink-detection",
     "year": 2023,
-    "award": "Grand Prize runner-up"
+    "award": "Grand Prize runner-up",
+    "coauthors": [
+      "Arefeh Sherafati"
+    ]
   },
   {
     "title": "Vesuvius: scroll geometry",
@@ -64,7 +70,11 @@
     },
     "id": "automated-model-search",
     "year": 2019,
-    "award": "NeurIPS Meta-Learning workshop"
+    "award": "NeurIPS Meta-Learning workshop",
+    "coauthors": [
+      "Gustavo Malkomes",
+      "Roman Garnett"
+    ]
   },
   {
     "title": "Evolutionary kernel search",

@@ -1,6 +1,6 @@
 # Louis Schlessinger
 
-> Louis (Lou) Schlessinger is a machine learning engineer and researcher in mathematical reasoning, spatial cognition, computer vision, and neuro-inspired AI, exploring how intelligent systems learn, reason, and build internal representations of the world. Runner-up for the 2023 Vesuvius Challenge Grand Prize.
+> Louis (Lou) Schlessinger is a machine learning engineer and researcher who builds audio, vision and multimodal systems. Runner-up for the 2023 Vesuvius Challenge Grand Prize. Research interests: mathematical reasoning, spatial cognition and neuro-inspired AI.
 
 - Also known as: Lou Schlessinger, Louie Schlessinger, Louis (Lou) Schlessinger
 - Role: Machine Learning Engineer
@@ -10,10 +10,10 @@ This file summarizes https://louschlessinger.com/ for language models and AI age
 
 ## Research
 
-- [Vesuvius: patch aggregation](https://github.com/lschlessinger1/vesuvius-patch-agg-analysis): A report comparing how overlapping patch predictions are blended for ink detection.
-- [Vesuvius: ink detection](https://github.com/lschlessinger1/vesuvius-grand-prize-submission): A method to detect ink in carbonized micro-CT scans of the Herculaneum Papyri.
+- [Vesuvius: patch aggregation](https://github.com/lschlessinger1/vesuvius-patch-agg-analysis): A report comparing how overlapping patch predictions are blended for ink detection. With Arefeh Sherafati.
+- [Vesuvius: ink detection](https://github.com/lschlessinger1/vesuvius-grand-prize-submission): A method to detect ink in carbonized micro-CT scans of the Herculaneum Papyri. With Arefeh Sherafati.
 - [Vesuvius: scroll geometry](https://github.com/lschlessinger1/vesuvius-topogeo): A topological and geometric analysis of how Vesuvius scrolls differ from fragments.
-- [Automated model search](https://meta-learn.github.io/2019/papers/metalearn2019-schlessinger.pdf): A method combining Bayesian optimization and genetic programming to search Gaussian process kernels.
+- [Automated model search](https://meta-learn.github.io/2019/papers/metalearn2019-schlessinger.pdf): A method combining Bayesian optimization and genetic programming to search Gaussian process kernels. With Gustavo Malkomes and Roman Garnett.
 - [Evolutionary kernel search](https://github.com/lschlessinger1/MS-project/blob/master/reports/defense/report/project_report.pdf): My WashU master's project, an automated kernel search with evolutionary algorithms.
 
 ## Projects
@@ -22,11 +22,11 @@ This file summarizes https://louschlessinger.com/ for language models and AI age
 - [Math problem classification](https://huggingface.co/lschlessinger/bert-finetuned-math-prob-classification): A BERT model fine-tuned on the MATH dataset to classify a problem's topic.
 - [USATT Rating Analyzer](https://lschlessinger-usatt-rating-analyzer.hf.space): A Gradio app that charts USA Table Tennis tournament and league results over time.
 - [Chocolate ratings visualization](https://louschlessinger.com/Chocolate-Rating-Visualization/main.html): A D3 visualization of artisanal chocolate makers, rated by the Manhattan Chocolate Society.
-- [Reddit community detection](https://github.com/lschlessinger1/reddit-community-detection): A survey of community detection algorithms on Reddit data.
+- [Reddit community detection](https://github.com/lschlessinger1/reddit-community-detection): A survey of community detection algorithms on Reddit data. With Sam Griesemer.
 - [Algorithm implementations](https://github.com/lschlessinger1/Algorithms): A collection of algorithm implementations, from AdaBoost and neural networks to the auction algorithm.
-- [Bayesian stock price prediction](https://github.com/lschlessinger1/Bayesian-Stock-Price-Prediction): An evaluation of Bayesian stock price prediction from analyst ratings.
+- [Bayesian stock price prediction](https://github.com/lschlessinger1/Bayesian-Stock-Price-Prediction): An evaluation of Bayesian stock price prediction from analyst ratings. With Elan Miller and Jon Gross.
 - [U.S. election cartogram](https://louschlessinger.com/electoral-map/main.html): A D3 cartogram of U.S. presidential elections from 1940 to 2016.
-- [Income prediction](https://github.com/lschlessinger1/Income-Prediction): An evaluation of several machine learning methods for predicting income from census data.
+- [Income prediction](https://github.com/lschlessinger1/Income-Prediction): An evaluation of several machine learning methods for predicting income from census data. With Elan Miller.
 - [Global terrorism clustering with Spark](https://github.com/lschlessinger1/Global-Terrorism-Database-K-Means): A PySpark k-means clustering of 170,000+ terrorist attack locations from 1970 to 2016.
 - [Image quilting](https://github.com/lschlessinger1/image-quilting): An implementation of Efros and Freeman's image quilting for texture synthesis and transfer.
 - [Procedural terrain generation](https://louschlessinger.com/fractalTerrainGeneration/main.html): A WebGL terrain generator using the Diamond Square algorithm.
