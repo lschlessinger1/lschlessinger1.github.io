@@ -150,10 +150,19 @@ h3 {
 
 /* Hero */
 #intro-section {
+    /* Capped by the window height so About always shows below; the menu's height
+       is added on top to center the name in the space under it. */
+    --hero-space: min(18vw, 22vh);
     min-width: 100%;
-    padding: 20% 25px;
+    padding: calc(var(--hero-space) + var(--nav-height)) 25px var(--hero-space);
     color: var(--color-hero-text);
     background-color: var(--color-hero-bg);
+}
+
+@supports (height: 1svh) {
+    #intro-section {
+        --hero-space: min(18vw, 22svh);
+    }
 }
 
 #intro-section {
