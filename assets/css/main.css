@@ -31,7 +31,6 @@
     --color-card-text: #435466;
     --color-project-card-bg: #fff;
     --color-project-card-text: #6c757d;
-    --color-social-icon: #333;
     --color-link: #005ea8;
     --color-link-hover: #004b87;
     --color-link-visited: #5a3d8a;
@@ -64,7 +63,6 @@
         --color-card-text: #c7d3df;
         --color-project-card-bg: #374151;
         --color-project-card-text: #d1d5db;
-        --color-social-icon: #d1d5db;
         --color-link: #80b7ff;
         --color-link-hover: #b0d2ff;
         --color-link-visited: #d6a8ff;
@@ -115,7 +113,7 @@ h3 {
 
 @supports (backdrop-filter: blur(12px)) {
     .navbar.bg-dark {
-        background-color: rgba(7, 21, 37, 0.86) !important;
+        background-color: rgba(7, 21, 37, 0.95) !important;
         backdrop-filter: blur(12px);
     }
 }
@@ -152,10 +150,19 @@ h3 {
 
 /* Hero */
 #intro-section {
+    /* Capped by the window height so About always shows below; the menu's height
+       is added on top to center the name in the space under it. */
+    --hero-space: min(18vw, 22vh);
     min-width: 100%;
-    padding: 20% 25px;
+    padding: calc(var(--hero-space) + var(--nav-height)) 25px var(--hero-space);
     color: var(--color-hero-text);
     background-color: var(--color-hero-bg);
+}
+
+@supports (height: 1svh) {
+    #intro-section {
+        --hero-space: min(18vw, 22svh);
+    }
 }
 
 #intro-section {
@@ -433,36 +440,30 @@ h3 {
 }
 
 /* Contact */
-.social-btn-group {
-    padding: 30px;
+.contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 32px;
+    padding-bottom: 30px;
 }
 
-.social-link {
+.contact-links a {
     display: inline-flex;
-    min-height: 52px;
-    min-width: 52px;
+    min-height: 44px;
     align-items: center;
-    justify-content: center;
-    margin: 0 6px;
-    border-radius: 50%;
-    color: var(--color-social-icon);
+    gap: 10px;
+    color: var(--color-section-text);
+    font-size: 1.05rem;
     text-decoration: none;
 }
 
-.social-link:hover,
-.social-link:focus-visible,
-.social-link:visited {
-    color: var(--color-social-icon);
+.contact-links a:hover {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 5px;
 }
 
-.social-link:hover,
-.social-link:focus-visible {
-    background: rgba(63, 114, 175, 0.16);
-}
-
-.social-link svg {
-    width: 44px;
-    height: 44px;
+.contact-links svg {
     flex: 0 0 auto;
 }
 

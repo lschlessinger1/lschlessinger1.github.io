@@ -29,7 +29,7 @@ This file summarizes https://louschlessinger.com/ for language models and AI age
 - [Income prediction](https://github.com/lschlessinger1/Income-Prediction): An evaluation of several machine learning methods for predicting income from census data.
 - [Global terrorism clustering with Spark](https://github.com/lschlessinger1/Global-Terrorism-Database-K-Means): A PySpark k-means clustering of 170,000+ terrorist attack locations from 1970 to 2016.
 - [Image quilting](https://github.com/lschlessinger1/image-quilting): An implementation of Efros and Freeman's image quilting for texture synthesis and transfer.
-- [Procedural terrain generation](https://louschlessinger.com/fractalTerrainGeneration/main.html): A WebGL terrain generator using the Diamond Square algorithm.
+- [Procedural terrain generation](https://louschlessinger.com/fractalTerrainGeneration/main.html): A WebGL terrain generator using the diamond-square algorithm.
 - [TraffickCam for Android](https://play.google.com/store/apps/details?id=com.exchangeinitiative.traffickcam): An Android app, built at WashU's Media and Machines Lab, where travelers upload hotel-room photos to fight sex trafficking.
 - [SnackHack](https://devpost.com/software/snackhack): A web service and Android app showing live crowd levels at WashU dining spots from Twitter and campus network data.
 
