@@ -135,7 +135,7 @@
   },
   {
     "title": "Procedural terrain generation",
-    "description": "A WebGL terrain generator using the Diamond Square algorithm.",
+    "description": "A WebGL terrain generator using the diamond-square algorithm.",
     "imgSrc": "assets/img/fractal_terrain_img.png",
     "imgAlt": "Procedurally generated terrain",
     "link": "https://louschlessinger.com/fractalTerrainGeneration/main.html",

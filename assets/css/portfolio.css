@@ -201,12 +201,20 @@ main p {text-wrap:pretty}
 .navbar-dark .navbar-nav .nav-link:not(.active,:hover,:focus-visible) {color:rgba(255,255,255,.76)}
 @media(max-width:767.98px){.navbar-nav .nav-link{padding-inline:.25rem!important}}
 
-/* Tablet cards show the whole figure instead of cropping its sides.
+/* Featured cards show the whole figure instead of cropping its sides (400px is its width at the media height of 270px).
    The image and the drawn search path share one box, so they stay aligned. */
-@media(max-width:991px) and (min-width:576px){.featured-media.result-fill img,.featured-media.result-fill .search-draw{position:absolute;inset:0;margin:auto;width:calc(100% - 24px);height:auto;aspect-ratio:720/486}}
+@media(min-width:576px){.featured-media.result-fill img,.featured-media.result-fill .search-draw{position:absolute;inset:0;margin:auto;width:min(100%,400px);height:auto;aspect-ratio:720/486}}
+@media(max-width:991px) and (min-width:576px){.featured-media.result-fill img,.featured-media.result-fill .search-draw{width:calc(100% - 24px)}}
 
 /* Dark mode: no pale frame around an enlarged image. */
 @media (prefers-color-scheme:dark){.image-viewport{background:var(--color-card-bg)}}
+
+/* With a mouse, the Enlarge button waits for hover or keyboard focus so it does not cover the picture. */
+@media (hover:hover) and (pointer:fine){
+.enlarge-image {opacity:0;transform:translateY(4px);transition:opacity .2s ease,transform .2s ease}
+.result-image:hover .enlarge-image,.result-image:focus-visible .enlarge-image {opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){.enlarge-image{transform:none!important;transition:none}}
 
 /* Paper: content only, dark on white. */
 @media print {
