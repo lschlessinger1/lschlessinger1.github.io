@@ -442,15 +442,20 @@ h3 {
     display: inline-flex;
     min-height: 44px;
     align-items: center;
-    color: var(--color-link);
-    font-size: 1.1rem;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 5px;
+    gap: 10px;
+    color: var(--color-section-text);
+    font-size: 1.05rem;
+    text-decoration: none;
 }
 
 .contact-links a:hover {
-    color: var(--color-link-hover);
-    text-decoration-thickness: 2px;
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+}
+
+.contact-links svg {
+    flex: 0 0 auto;
 }
 
 /* Skip link and focus */
