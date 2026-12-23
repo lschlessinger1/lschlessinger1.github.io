@@ -623,10 +623,10 @@
                 y = Math.min(45, Math.max(3, y));
             }
             path.push([x, y]);
-            const row = Math.round((y - 24) / h);
-            const shift = (Math.abs(row) % 2) * a / 2;
+            const line = Math.round((y - 24) / h);
+            const shift = (Math.abs(line) % 2) * a / 2;
             const cx = 24 + shift + Math.round((x - 24 - shift) / a) * a;
-            if (Math.hypot(x - cx, y - 24 - row * h) < 2.7) {
+            if (Math.hypot(x - cx, y - 24 - line * h) < 2.7) {
                 spikes.push([i, x, y]);
             }
         }
@@ -773,7 +773,7 @@
         const goal = x => Math.exp(-((x - 0.72) ** 2) / 0.012) + 0.55 * Math.exp(-((x - 0.25) ** 2) / 0.02) - 0.3;
         const kernel = (a, b) => 0.3 * Math.exp(-((a - b) ** 2) / 0.02);
         const solve = (A, y) => {
-            const M = A.map((row, i) => [...row, y[i]]);
+            const M = A.map((line, i) => [...line, y[i]]);
             for (let i = 0; i < M.length; i++) {
                 for (let j = 0; j < M.length; j++) {
                     if (j !== i) {
@@ -782,7 +782,7 @@
                     }
                 }
             }
-            return M.map((row, i) => row[row.length - 1] / row[i]);
+            return M.map((line, i) => line[line.length - 1] / line[i]);
         };
         const X = range(61, i => i / 60);
         const tried = [0.08, 0.45];
