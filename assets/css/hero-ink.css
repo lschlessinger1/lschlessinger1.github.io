@@ -92,19 +92,50 @@
     animation: ink-scan 2.4s linear forwards;
 }
 
-.is-revealing .ink-frag {
+.is-revealing .ink-frag:not(.is-in) {
     animation: ink-in 0.9s ease-out var(--d, 0ms) forwards;
 }
 
-.is-done .ink-frag {
-    opacity: var(--a);
+.ink-frag.is-ready,
+.ink-frag.is-in {
     pointer-events: auto;
 }
 
-.is-done .ink-frag:hover,
-.is-done .ink-frag.is-active {
+.ink-frag.is-in {
+    opacity: var(--a);
+    animation: none;
+}
+
+.is-clearing .ink-frag {
+    opacity: 0 !important;
+}
+
+/* !important: these outrank the inline opacity set by the cursor light. */
+.ink-frag.is-in.is-linked {
+    opacity: 0.55 !important;
+}
+
+.ink-frag.is-in:hover,
+.ink-frag.is-in.is-active {
     z-index: 1;
-    opacity: 0.9;
+    opacity: 0.9 !important;
+}
+
+.ink-frag.is-in.is-preview {
+    opacity: 0.7 !important;
+}
+
+/* The soft light that follows the cursor. */
+.ink-glow {
+    position: absolute;
+    z-index: -1;
+    top: -260px;
+    left: -260px;
+    width: 520px;
+    height: 520px;
+    opacity: 0;
+    background: radial-gradient(closest-side, rgba(142, 209, 252, 0.07), transparent);
+    pointer-events: none;
 }
 
 /* Equations and inscriptions dissolve into an animation of the idea. */
@@ -127,14 +158,14 @@
     overflow: visible;
 }
 
-.is-done .has-demo:hover .ink-art,
-.is-done .has-demo.is-active .ink-art {
+.has-demo.is-in:hover .ink-art,
+.has-demo.is-in.is-active .ink-art {
     opacity: 0;
     filter: blur(2px);
 }
 
-.is-done .has-demo:hover .ink-demo,
-.is-done .has-demo.is-active .ink-demo {
+.has-demo.is-in:hover .ink-demo,
+.has-demo.is-in.is-active .ink-demo {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1);
 }
@@ -143,8 +174,8 @@
     transition: fill 0.3s ease;
 }
 
-.is-done .ink-frag:hover .ink-red,
-.is-done .ink-frag.is-active .ink-red {
+.ink-frag.is-in:hover .ink-red,
+.ink-frag.is-in.is-active .ink-red {
     fill: #f0656b;
 }
 
