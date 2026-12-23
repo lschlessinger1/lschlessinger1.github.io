@@ -1,7 +1,9 @@
-/* Hero ink layer: faint equations and drawings behind the name. */
+/* Hero ink layer: equations and drawings on a hyperbolic tiling behind the name. */
 #hero-ink {
     --ink-scale: 1.2;
     --ink-accent: #f2c230;
+    --ink-tile: rgba(142, 209, 252, 0.05);
+    --ink-edge: rgba(201, 219, 234, 0.1);
     position: absolute;
     z-index: -1;
     inset: 0;
@@ -11,12 +13,79 @@
 }
 
 .ink-frag {
-    --a: 0.2;
+    --a: 0.5;
     position: absolute;
     opacity: 0;
+    transform: translate(-50%, -50%) scale(var(--s, 1));
     line-height: 1;
     white-space: nowrap;
-    transition: opacity 0.35s ease;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+/* The strip: the tiling and the ideas each slide as one layer. */
+#intro-section {
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+#intro-section.is-dragging {
+    cursor: grabbing;
+}
+
+#full-name,
+#tagline {
+    cursor: auto;
+}
+
+.ink-frag {
+    cursor: pointer;
+}
+
+.ink-tiles,
+.ink-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
+}
+
+.ink-tiles {
+    max-width: none;
+    stroke: var(--ink-edge);
+    stroke-width: 0.8;
+    fill: none;
+}
+
+.ink-link {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    opacity: var(--l, 0.38);
+    stroke: currentColor;
+    stroke-width: 1.1;
+    fill: none;
+    transition: opacity 0.3s ease, stroke 0.3s ease;
+}
+
+.ink-link.is-lit {
+    opacity: 0.95;
+    stroke: var(--ink-accent);
+}
+
+.ink-tiles,
+.ink-link {
+    pointer-events: none;
+}
+
+.is-revealing .ink-tiles {
+    animation: ink-fade 1.6s ease-out both;
+}
+
+.is-revealing .ink-link {
+    animation: ink-fade 1s ease-out 2s backwards;
 }
 
 .ink-art {
@@ -67,15 +136,6 @@
     transform: scaleX(-1);
 }
 
-.ink-code,
-.ink-caps {
-    --a: 0.17;
-}
-
-.ink-drawing {
-    --a: 0.22;
-}
-
 /* Reveal: a scan line sweeps left to right and inks each fragment in. */
 .ink-scan {
     position: absolute;
@@ -106,23 +166,15 @@
     animation: none;
 }
 
-.is-clearing .ink-frag {
-    opacity: 0 !important;
-}
-
-/* !important: these outrank the inline opacity set by the cursor light. */
 .ink-frag.is-in.is-linked {
-    opacity: 0.55 !important;
+    opacity: 0.95;
 }
 
 .ink-frag.is-in:hover,
 .ink-frag.is-in.is-active {
     z-index: 1;
-    opacity: 0.9 !important;
-}
-
-.ink-frag.is-in.is-preview {
-    opacity: 0.7 !important;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(var(--big, 1));
 }
 
 /* The soft light that follows the cursor. */
@@ -136,6 +188,7 @@
     opacity: 0;
     background: radial-gradient(closest-side, rgba(142, 209, 252, 0.07), transparent);
     pointer-events: none;
+    transition: opacity 0.4s ease;
 }
 
 /* Equations and inscriptions dissolve into an animation of the idea. */
@@ -186,6 +239,10 @@
     100% { transform: translateX(125vw); opacity: 0; }
 }
 
+@keyframes ink-fade {
+    from { opacity: 0; }
+}
+
 @keyframes ink-in {
     0% { opacity: 0; filter: blur(3px); }
     35% { opacity: 0.75; filter: blur(0); }
@@ -194,15 +251,25 @@
 
 /* Keep the name and tagline clear. */
 #hero-ink {
-    -webkit-mask-image: radial-gradient(ellipse 42% 34% at 50% calc(50% + var(--nav-height) / 2), transparent 35%, #000 100%);
-    mask-image: radial-gradient(ellipse 42% 34% at 50% calc(50% + var(--nav-height) / 2), transparent 35%, #000 100%);
+    -webkit-mask-image: radial-gradient(ellipse 34% 30% at 50% calc(50% + var(--nav-height) / 2), transparent 62%, #000 100%);
+    mask-image: radial-gradient(ellipse 34% 30% at 50% calc(50% + var(--nav-height) / 2), transparent 62%, #000 100%);
+}
+
+@media (max-width: 1099px) {
+    #hero-ink {
+        -webkit-mask-image: radial-gradient(ellipse 50% 30% at 50% calc(50% + var(--nav-height) / 2), transparent 70%, #000 100%);
+        mask-image: radial-gradient(ellipse 50% 30% at 50% calc(50% + var(--nav-height) / 2), transparent 70%, #000 100%);
+    }
 }
 
 @media (max-width: 767px) {
+    #intro-section {
+        --hero-space: 128px;
+    }
+
     #hero-ink {
-        --ink-scale: 0.85;
-        -webkit-mask-image: radial-gradient(ellipse 70% 32% at 50% calc(50% + var(--nav-height) / 2), transparent 60%, #000 100%);
-        mask-image: radial-gradient(ellipse 70% 32% at 50% calc(50% + var(--nav-height) / 2), transparent 60%, #000 100%);
+        -webkit-mask-image: radial-gradient(ellipse 75% 26% at 50% calc(50% + var(--nav-height) / 2), transparent 65%, #000 100%);
+        mask-image: radial-gradient(ellipse 75% 26% at 50% calc(50% + var(--nav-height) / 2), transparent 65%, #000 100%);
     }
 
     .ink-math math {
@@ -218,6 +285,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .ink-frag,
+    .ink-link,
     .ink-art,
     .ink-demo {
         transition: none;

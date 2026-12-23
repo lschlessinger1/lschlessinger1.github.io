@@ -1,10 +1,10 @@
-// Hero "ink reveal": a scan line sweeps across the hero once on load and inks
-// in faint equations and small drawings, the way an ink-detection model
-// surfaces letters in the Herculaneum scrolls. Each nods to Lou's work and
-// interests. Hover (or tap) one and it comes alive: drawings animate, and
-// each equation turns into a small animation of what it describes. The cursor
-// lights up what is near it, and a click on empty space scans in a new set.
-// Purely decorative.
+// Hero banner: small drawings, equations and inscriptions that nod to Lou's
+// work and interests, laid out on the hyperbolic plane (the geometry of
+// Escher's Circle Limit prints) and joined by its curved lines where they
+// belong together. A scan line inks them in once on load, the way an
+// ink-detection model surfaces letters in the Herculaneum scrolls, and then the
+// strip drifts slowly. Hover (or tap) an idea and it comes alive; drag to look
+// around; click one to bring it beside the name. Purely decorative.
 (() => {
     'use strict';
 
@@ -18,9 +18,8 @@
     const SCAN_MS = 2400;
     let uid = 0;
 
-    // One seed per scan, so a resize lays out the same fragments again.
-    const newSeed = () => 1 + Math.floor(Math.random() * 2147483645);
-    let scanSeed = newSeed();
+    // One seed per visit, so a resize lays out the same ideas again.
+    const scanSeed = 1 + Math.floor(Math.random() * 2147483645);
     let seed = scanSeed;
     const rand = () => {
         seed = (seed * 16807) % 2147483647;
@@ -1198,120 +1197,465 @@
         }
     }
 
-    function layout() {
+    // ---------- The curved banner ----------
+    // The hyperbolic plane, tiled by right-angled polygons and drawn in the band
+    // model: an endless strip in which tiles shrink toward the top and bottom
+    // edges. Moving along the strip is a plain sideways shift, so everything is
+    // laid out once and the browser only slides two layers.
+    //
+    // Points are complex numbers [re, im] in the Poincaré disk, and isometries are
+    // pairs [a, b] that send z to (az + b) / (conj(b)z + conj(a)).
+    const TAU = Math.PI * 2;
+    const add = (p, q) => [p[0] + q[0], p[1] + q[1]];
+    const mul = (p, q) => [p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0]];
+    const conj = p => [p[0], -p[1]];
+    const div = (p, q) => {
+        const n = q[0] * q[0] + q[1] * q[1];
+        return [(p[0] * q[0] + p[1] * q[1]) / n, (p[1] * q[0] - p[0] * q[1]) / n];
+    };
+    const apply = ([a, b], z) => div(add(mul(a, z), b), add(mul(conj(b), z), conj(a)));
+    const compose = ([a, b], [c, d]) => [add(mul(a, c), mul(b, conj(d))), add(mul(a, d), mul(b, conj(c)))];
+    const shift = p => {
+        const k = 1 / Math.sqrt(1 - p[0] * p[0] - p[1] * p[1]);
+        return [[k, 0], [p[0] * k, p[1] * k]];
+    };
+    const polar = (r, t) => [r * Math.cos(t), r * Math.sin(t)];
+    // Disk to strip (the inverse hyperbolic tangent) and back.
+    const toStrip = z => {
+        const q = div([1 + z[0], z[1]], [1 - z[0], -z[1]]);
+        return [Math.log(q[0] * q[0] + q[1] * q[1]) / 4, Math.atan2(q[1], q[0]) / 2];
+    };
+    const toDisk = w => {
+        const p = polar(Math.exp(2 * w[0]), 2 * w[1]);
+        return div([p[0] - 1, p[1]], [p[0] + 1, p[1]]);
+    };
+    // Strip half-height, and size relative to the middle of the strip.
+    const EDGE = Math.PI / 4;
+    const sizeAt = w => Math.cos(2 * w[1]);
+    const distance = (a, b) => Math.atanh(Math.min(0.9999999, Math.hypot(...apply(shift([-a[0], -a[1]]), b))));
+
+    const LOOK = { sides: 5, spread: 1.25, minSize: 0.45, both: false, hidden: false };
+    // Inradius and circumradius of the tile, whose corners are all right angles.
+    const SIDES = LOOK.sides;
+    const INNER = Math.acosh(Math.SQRT1_2 / Math.sin(Math.PI / SIDES));
+    const OUTER = Math.acosh(1 / Math.tan(Math.PI / SIDES));
+    // How far along the middle until the colored tiling repeats.
+    const PERIOD = 2 * (INNER + (SIDES % 2 ? OUTER : INNER));
+
+    // One period of the tiling, in strip coordinates. Four tiles meet at each
+    // corner, so they take two colors like a chessboard.
+    const TILES = (() => {
+        const mids = range(SIDES, k => polar(Math.tanh(INNER / 2), k * TAU / SIDES));
+        const corners = range(SIDES, k => polar(Math.tanh(OUTER / 2), (k + 0.5) * TAU / SIDES));
+        // A half turn about the middle of an edge lands on the next tile.
+        const turns = mids.map(m => compose(compose(shift(m), [[0, 1], [0, 0]]), shift([-m[0], -m[1]])));
+        const found = [];
+        const queue = [[[[1, 0], [0, 0]], 0]];
+        while (queue.length) {
+            const [tile, color] = queue.shift();
+            const at = toStrip(apply(tile, [0, 0]));
+            const near = Math.max(0.02, 0.2 * sizeAt(at));
+            if (at[0] < -1 || at[0] > PERIOD + 1 || Math.abs(at[1]) > 0.742 || found.some(t => Math.hypot(t.at[0] - at[0], t.at[1] - at[1]) < near)) {
+                continue;
+            }
+            found.push({ at, color, corners: corners.map(z => toStrip(apply(tile, z))), mids: mids.map(z => toStrip(apply(tile, z))) });
+            turns.forEach(turn => queue.push([compose(tile, turn), 1 - color]));
+        }
+        return found.filter(t => t.at[0] > -0.01 && t.at[0] < PERIOD - 0.01);
+    })();
+
+    // Lou's own subjects come first, next to the name.
+    const FIRST = ['Audio · A waveform', 'Multimodal · Sound and sight', 'Model search · Bayesian optimization'];
+    const IDEAS = new Map([
+        ...DRAWINGS.map(([name, fn]) => [name, ['drawing', fn, name]]),
+        ...TEXTS.map(([kind, text]) => [text, [kind, text]])
+    ]);
+
+    const track = document.createElement('div');
+    track.className = 'ink-track';
+    const SCAN = layer.querySelector('.ink-scan');
+    let items = [];
+    let loop = 0; // px before the ideas repeat
+    let period = 0; // px before the tiling repeats
+    let offset = 0;
+    let width = 0;
+    let height = 0;
+
+    function drawTiling(px) {
+        const paths = ['', ''];
+        TILES.forEach(({ color, corners, mids }) => {
+            const v = corners.map(px);
+            const m = mids.map(px);
+            paths[color] += `M${f(v[0][0])} ${f(v[0][1])}`;
+            for (let k = 1; k <= SIDES; k++) {
+                // The edges are geodesics; a quadratic through the midpoint is within a pixel.
+                const [a, b, mid] = [v[k - 1], v[k % SIDES], m[k % SIDES]];
+                paths[color] += `Q${f(2 * mid[0] - (a[0] + b[0]) / 2)} ${f(2 * mid[1] - (a[1] + b[1]) / 2)} ${f(b[0])} ${f(b[1])}`;
+            }
+        });
+        const copies = Math.ceil(width / period) + 2;
+        return `<svg class="ink-tiles" width="${f(copies * period)}" height="${height}"><defs><g id="ink-tile"><path d="${paths[0]}"/><path fill="var(--ink-tile)" d="${paths[1]}"/></g></defs>${
+            range(copies, i => `<use href="#ink-tile" x="${f((i - 0.5) * period)}"/>`).join('')}</svg>`;
+    }
+
+    // Give each idea the free tile closest to the ideas it belongs with.
+    function assign(spots) {
+        const groups = shuffle(RELATED);
+        const leads = group => group.some(name => FIRST.includes(name));
+        const order = new Set([
+            ...[...groups].sort((a, b) => leads(b) - leads(a)).flatMap(group => [...group].sort((a, b) => FIRST.includes(b) - FIRST.includes(a))),
+            ...shuffle([...IDEAS.keys()])
+        ]);
+        const free = [...spots];
+        const placed = new Map();
+        for (const name of order) {
+            if (!free.length) {
+                break;
+            }
+            const kin = groups.filter(group => group.includes(name)).flat().map(n => placed.get(n)).filter(Boolean);
+            let best = 0;
+            let least = Infinity;
+            free.forEach((spot, i) => {
+                const cost = i * 0.004 + (kin.length ? Math.min(...kin.map(k => distance(k.z, spot.z))) : 0);
+                if (cost < least) {
+                    least = cost;
+                    best = i;
+                }
+            });
+            placed.set(name, free.splice(best, 1)[0]);
+        }
+        return placed;
+    }
+
+    // Join each group with the shortest set of geodesics, skipping any long ones.
+    function join() {
+        const pairs = [];
+        RELATED.forEach(group => {
+            const rest = items.filter(item => group.includes(item.name));
+            const joined = rest.splice(0, 1);
+            while (rest.length) {
+                const [, a, b] = joined.flatMap(p => rest.map(q => [distance(p.z, q.z), p, q])).reduce((x, y) => (y[0] < x[0] ? y : x));
+                if (distance(a.z, b.z) < 1.7) {
+                    pairs.push([a, b]);
+                }
+                joined.push(...rest.splice(rest.indexOf(b), 1));
+            }
+        });
+        return pairs;
+    }
+
+    function drawLink([a, b], px) {
+        // Walk the geodesic from a to b, leaving gaps where it would cross an idea.
+        const c = apply(shift([-a.z[0], -a.z[1]]), b.z);
+        const r = Math.hypot(...c);
+        const back = shift(a.z);
+        const steps = 48;
+        let d = '';
+        let pen = false;
+        for (let i = 0; i <= steps; i++) {
+            const s = Math.tanh(Math.atanh(r) * i / steps) / r;
+            const [x, y] = px(toStrip(apply(back, [c[0] * s, c[1] * s])));
+            const blocked = items.some(o => Math.abs(y - o.y) < o.h / 2 + 4 && Math.abs(x - o.x) < o.w / 2 + 6);
+            if (!blocked) {
+                d += `${pen ? 'L' : 'M'}${f(x)} ${f(y)}`;
+            }
+            pen = !blocked;
+        }
+        const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        el.setAttribute('class', 'ink-link');
+        el.innerHTML = `<path d="${d}"/>`;
+        return { el, ends: [a, b], x: (a.x + b.x) / 2, home: (a.x + b.x) / 2, reach: Math.abs(a.x - b.x) / 2 };
+    }
+
+    let movers = []; // ideas and links, each shifted by whole loops as it leaves the view
+    function build() {
         seed = scanSeed;
         clearTimers();
-        const scan = layer.querySelector('.ink-scan');
-        layer.textContent = '';
-        if (scan) {
-            layer.appendChild(scan);
-        }
-        layer.classList.remove('is-done', 'is-revealing');
-        const width = hero.clientWidth;
-        const height = hero.clientHeight;
-        const small = width < 576;
-        const nDrawings = small ? 2 : 7;
-        const nTexts = small ? 4 : Math.max(6, Math.round(width / 115));
+        width = hero.clientWidth;
+        height = hero.clientHeight;
+        const small = width < 768;
+        const narrow = width < 1100;
         const nav = document.querySelector('.navbar');
         const topSafe = nav ? Math.max(0, nav.offsetHeight - hero.offsetTop) : 0;
+        const half = (height - topSafe) / 2;
+        const unit = half / EDGE;
+        const px = w => [w[0] * unit, topSafe + half + w[1] * unit];
+        period = PERIOD * unit;
+        const copies = Math.max(2, Math.ceil((width + 320) / period));
+        loop = copies * period;
 
-        const pool = shuffle([
-            ...shuffle(DRAWINGS).slice(0, nDrawings).map(([name, fn]) => makeFragment('drawing', fn, name)),
-            ...shuffle(TEXTS).slice(0, nTexts + 4).map(([kind, text]) => makeFragment(kind, text))
-        ]);
-        // The drawings get first pick of the space, and the text fills in around them.
-        pool.sort((a, b) => b.classList.contains('ink-drawing') - a.classList.contains('ink-drawing'));
-        pool.forEach(el => layer.appendChild(el));
-        // Reserve room for the hover demo, which is centred on the fragment.
-        const sizes = pool.map(el => {
-            const demo = el.querySelector('.ink-demo');
-            const w = el.offsetWidth;
-            const h = el.offsetHeight;
-            return demo ? [w, h, Math.max(w, demo.offsetWidth), Math.max(h, demo.offsetHeight)] : [w, h, w, h];
+        // Tiles large enough to hold an idea. On phones and tablets the middle is all name,
+        // so only the tiles above and below it count.
+        const box = hero.getBoundingClientRect();
+        const textTop = document.getElementById('full-name').getBoundingClientRect().top - box.top;
+        const textBottom = document.getElementById('tagline').getBoundingClientRect().bottom - box.top;
+        const spots = [];
+        for (let i = 0; i < copies; i++) {
+            TILES.forEach(tile => {
+                const at = [tile.at[0] + (i - copies / 2) * PERIOD, tile.at[1]];
+                const [x, y] = px(at);
+                const size = 1.27 * sizeAt(at) * Math.min(1, half / 235) * (small ? 1.35 : 1);
+                const margin = 36 * size;
+                if ((LOOK.both || tile.color === 0) && size > LOOK.minSize && !(narrow && y + margin > textTop && y - margin < textBottom)) {
+                    spots.push({ z: toDisk(at), x, y, size });
+                }
+            });
+        }
+        // Largest first and, among equals, whatever starts out beside the name.
+        const beside = small ? 0 : width * 0.34;
+        const rank = s => -Math.round(s.size * 4) * 1000 + Math.abs(Math.abs(s.x) - beside);
+        spots.sort((a, b) => rank(a) - rank(b));
+
+        // Leave room between ideas, also across the seam where the strip repeats.
+        const roomy = [];
+        spots.forEach(s => {
+            if (roomy.every(o => {
+                const dx = Math.abs(s.x - o.x);
+                return Math.hypot(Math.min(dx, loop - dx), (s.y - o.y) * 1.5) > 180 * LOOK.spread * Math.min(s.size + 0.15, 1);
+            })) {
+                roomy.push(s);
+            }
         });
 
-        // Keep clear of the name and tagline. Phones have only a narrow band above
-        // and below them, so there the test is the text's own box, not an ellipse.
-        const top = hero.getBoundingClientRect().top;
-        const name = document.getElementById('full-name').getBoundingClientRect();
-        const textTop = name.top - top;
-        const textBottom = document.getElementById('tagline').getBoundingClientRect().bottom - top;
-        const inCenter = (x, y, w, h) => {
-            if (small) {
-                return y + h > textTop && y < textBottom + 4;
-            }
-            if (x < name.right + 16 && x + w > name.left - 16 && y < textBottom + 8 && y + h > textTop) {
-                return true;
-            }
-            const cx = (x + w / 2 - width / 2) / (width * 0.32);
-            const cy = (y + h / 2 - (textTop + textBottom) / 2) / (height * 0.3);
-            return cx * cx + cy * cy < 1;
-        };
-        // Spread the fragments evenly: of many random spots, take the one
-        // farthest from its neighbors and not too close to the edge.
-        const boxes = [];
-        const [padX, padY] = small ? [8, 4] : [18, 12];
-        const counts = { drawing: 0, text: 0 };
-        pool.forEach((el, i) => {
-            const [tw, th, w, h] = sizes[i];
-            const type = el.classList.contains('ink-drawing') ? 'drawing' : 'text';
-            let spot = null;
-            let spotScore = -1;
-            for (let k = 0; k < 90 && counts[type] < (type === 'drawing' ? nDrawings : nTexts); k++) {
-                const x = 14 + rand() * Math.max(0, width - w - 28);
-                const y = topSafe + 12 + rand() * Math.max(0, height - topSafe - h - 26);
-                if (inCenter(x, y, w, h) || boxes.some(o => x - padX < o.x + o.w + padX && x + w + padX > o.x - padX && y - padY < o.y + o.h + padY && y + h + padY > o.y - padY)) {
-                    continue;
-                }
-                const cx = x + w / 2;
-                const cy = y + h / 2;
-                let score = 2.2 * Math.min(cx, width - cx, (cy - topSafe) * 1.6, (height - cy) * 1.6);
-                for (const o of boxes) {
-                    // Rows sit closer than columns, and two drawings need more room.
-                    const gap = Math.hypot(cx - o.x - o.w / 2, (cy - o.y - o.h / 2) * 1.6);
-                    score = Math.min(score, type === 'drawing' && o.type === 'drawing' ? gap * 0.65 : gap);
-                }
-                if (score > spotScore) {
-                    spotScore = score;
-                    spot = { x, y, w, h, type };
-                }
-            }
-            if (!spot) {
-                el.remove();
-                return;
-            }
-            boxes.push(spot);
-            counts[type]++;
-            el.style.left = `${f(spot.x + (w - tw) / 2)}px`;
-            el.style.top = `${f(spot.y + (h - th) / 2)}px`;
-            // When the scan line (from -15% to 110% of the width) passes the centre.
-            const delay = SCAN_MS * ((spot.x + w / 2) / width + 0.15) / 1.25;
-            el.style.setProperty('--d', `${Math.round(delay)}ms`);
-            el._delay = delay;
-            el._center = [spot.x + w / 2, spot.y + h / 2];
-            // Parallax depth: drawings sit a little nearer than the text.
-            el._depth = (type === 'drawing' ? 0.8 : 0.35) + rand() * 0.5;
+        track.textContent = '';
+        layer.append(track);
+        items = [...assign(roomy)].map(([name, spot]) => {
+            const el = makeFragment(...IDEAS.get(name));
+            track.append(el);
+            return { el, name, home: spot.x, ...spot };
         });
-        frags = pool.filter(el => el._center);
-        frags.forEach(el => {
-            el.addEventListener('mouseenter', () => {
-                el.classList.add('is-in');
-                stopPreview();
-                play(el, true);
+        frags = items.map(item => item.el);
+        const sizes = frags.map(el => [el.offsetWidth, el.offsetHeight]);
+        items.forEach((item, i) => {
+            const [w, h] = sizes[i];
+            const fit = Math.min(1.5, 150 / w, 88 / h);
+            // Writing stays readable even in the small tiles.
+            const scale = Math.max(fit * item.size, item.el.classList.contains('ink-drawing') ? 0 : Math.min(fit, 0.72));
+            Object.assign(item, { w: w * scale, h: h * scale, reach: w * scale / 2 });
+            const { style } = item.el;
+            style.top = `${f(item.y)}px`;
+            style.setProperty('--s', f(scale));
+            // Small ideas grow to a readable size while they play.
+            style.setProperty('--big', f(Math.max(scale, Math.min(fit, 1.2))));
+            style.setProperty('--a', f(Math.min(0.72, 0.25 + 0.5 * item.size)));
+            const delay = SCAN_MS * ((item.x + width / 2) / width + 0.15) / 1.25;
+            item.delay = Math.min(SCAN_MS, Math.max(0, delay));
+            style.setProperty('--d', `${Math.round(item.delay)}ms`);
+            listen(item);
+        });
+        const links = join().map(pair => drawLink(pair, px));
+        links.forEach(link => {
+            track.prepend(link.el);
+            link.ends.forEach(item => {
+                (item.links ??= []).push(link.el);
             });
-            el.addEventListener('mouseleave', () => play(el, false));
-            el.addEventListener('click', () => {
-                stopPreview();
-                play(el, true);
-                clearTimeout(el._t);
-                el.classList.add('is-in', 'is-active');
-                el._t = setTimeout(() => {
-                    el.classList.remove('is-active');
-                    play(el, false);
-                }, 4500);
-            });
+        });
+        movers = [...items, ...links];
+        movers.forEach(m => {
+            m.turn = null;
+        });
+        layer.innerHTML = drawTiling(px);
+        layer.append(track);
+        if (SCAN) {
+            layer.append(SCAN);
+        }
+        slide(0);
+    }
+
+    // Move the strip by dx, and bring round whatever has left the view.
+    function slide(dx) {
+        offset = (offset + dx) % loop;
+        const x = width / 2 + offset;
+        track.style.transform = `translate3d(${f(x)}px, 0, 0)`;
+        const tiles = layer.firstChild;
+        tiles.style.transform = `translate3d(${f((x % period + period) % period - period)}px, 0, 0)`;
+        movers.forEach(m => {
+            const turnsAway = Math.round((m.home + offset) / loop);
+            if (turnsAway !== m.turn) {
+                m.turn = turnsAway;
+                m.x = m.home - turnsAway * loop;
+                if (m.ends) {
+                    m.el.style.left = `${f(-turnsAway * loop)}px`;
+                } else {
+                    m.el.style.left = `${f(m.x)}px`;
+                }
+            }
         });
     }
+
+    // ---------- Hover, click, drag and drift ----------
+    let hot = null; // under the cursor
+    let focus = null; // clicked, and brought beside the name
+    let drag = null;
+    let glide = 0; // px per second left over from a drag
+
+    const light = (item, on) => {
+        play(item.el, on);
+        (item.links || []).forEach(el => el.classList.toggle('is-lit', on));
+    };
+
+    function release() {
+        if (focus) {
+            const item = focus;
+            focus = null;
+            clearTimeout(item.timer);
+            item.el.classList.remove('is-active');
+            if (item !== hot) {
+                light(item, false);
+            }
+        }
+    }
+
+    function listen(item) {
+        item.el.addEventListener('mouseenter', () => {
+            if (!drag) {
+                stopPreview();
+                item.el.classList.add('is-in');
+                hot = item;
+                light(item, true);
+            }
+        });
+        item.el.addEventListener('mouseleave', () => {
+            if (hot === item) {
+                hot = null;
+            }
+            if (focus !== item) {
+                light(item, false);
+            }
+        });
+    }
+
+    function choose(item) {
+        release();
+        stopPreview();
+        focus = item;
+        item.el.classList.add('is-in', 'is-active');
+        light(item, true);
+        item.timer = setTimeout(release, 5000);
+        if (reduceMotion) {
+            slide(awayFromName(item));
+        }
+    }
+
+    // How far a clicked idea is from its place beside the name (or, on phones, the middle).
+    const awayFromName = item => {
+        const x = item.x + offset;
+        return (width < 768 ? 0 : (x < 0 ? -1 : 1) * width * 0.34) - x;
+    };
+
+    const onText = target => Boolean(target.closest('#full-name, #tagline, a, button'));
+    hero.addEventListener('pointerdown', event => {
+        if (event.button === 0 && !onText(event.target)) {
+            drag = { x: event.clientX, from: event.clientX, time: event.timeStamp, moved: false, target: event.target };
+            glide = 0;
+        }
+    });
+    // Dragging the strip should not select the text around it.
+    hero.addEventListener('mousedown', event => {
+        if (!onText(event.target)) {
+            event.preventDefault();
+        }
+    });
+    window.addEventListener('pointermove', event => {
+        if (!drag || (!drag.moved && Math.abs(event.clientX - drag.from) < 5)) {
+            return;
+        }
+        if (!drag.moved) {
+            drag.moved = true;
+            release();
+            stopPreview();
+            hero.classList.add('is-dragging');
+        }
+        const dx = event.clientX - drag.x;
+        const dt = Math.max(1, event.timeStamp - drag.time);
+        glide = glide * 0.6 + (dx / dt * 1000) * 0.4;
+        drag.x = event.clientX;
+        drag.time = event.timeStamp;
+        slide(dx);
+    });
+    const drop = event => {
+        if (!drag) {
+            return;
+        }
+        const { moved, target, time } = drag;
+        drag = null;
+        hero.classList.remove('is-dragging');
+        if (event.type === 'pointercancel' || !moved || event.timeStamp - time > 80) {
+            glide = 0;
+        }
+        if (event.type === 'pointerup' && !moved) {
+            const item = items.find(i => i.el.contains(target));
+            if (item) {
+                choose(item);
+            } else {
+                release();
+            }
+        }
+    };
+    window.addEventListener('pointerup', drop);
+    window.addEventListener('pointercancel', drop);
+
+    // Hidden look: ideas show only near a light, which wanders until the cursor takes over.
+    const lamp = { x: 0, y: 0, cursor: false };
+    function shine(now) {
+        if (!lamp.cursor) {
+            lamp.x += (width * (0.5 + 0.38 * Math.sin(now / 5200)) - lamp.x) * 0.03;
+            lamp.y += (height * (0.56 + 0.3 * Math.sin(now / 3100)) - lamp.y) * 0.03;
+        }
+        const reach = Math.min(420, width * 0.6);
+        items.forEach(item => {
+            const near = Math.max(0, 1 - Math.hypot(item.x + offset + width / 2 - lamp.x, item.y - lamp.y) / reach);
+            const level = Math.round(near * near * (3 - 2 * near) * 12) / 12;
+            if (level !== item.level) {
+                item.level = level;
+                item.el.style.setProperty('--a', f(0.07 + 0.8 * level));
+                (item.links || []).forEach(el => el.style.setProperty('--l', f(Math.min(...items.filter(o => o.links?.includes(el)).map(o => o.level ?? 0)) * 0.6 + 0.04)));
+            }
+        });
+    }
+    if (LOOK.hidden) {
+        hero.addEventListener('pointermove', event => {
+            const box = hero.getBoundingClientRect();
+            Object.assign(lamp, { x: event.clientX - box.left, y: event.clientY - box.top, cursor: event.pointerType === 'mouse' });
+        });
+        hero.addEventListener('pointerleave', () => {
+            lamp.cursor = false;
+        });
+    }
+
+    // The strip drifts slowly, and waits while an idea is playing.
+    const DRIFT = -14; // px per second
+    let raf = 0;
+    let last = 0;
+    let pace = 0;
+    const frame = now => {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const resting = hot || drag || focus || preview || !layer.classList.contains('is-done');
+        pace += ((resting ? 0 : 1) - pace) * Math.min(1, dt * 4);
+        let dx = DRIFT * pace * dt;
+        if (focus) {
+            dx += awayFromName(focus) * Math.min(1, dt * 4);
+        } else if (!drag && Math.abs(glide) > 4) {
+            dx += glide * dt;
+            glide *= Math.exp(-dt * 3);
+        }
+        if (Math.abs(dx) > 0.001) {
+            slide(dx);
+        }
+        if (LOOK.hidden) {
+            shine(now);
+        }
+        raf = requestAnimationFrame(frame);
+    };
+    const run = visible => {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        if (visible && !reduceMotion) {
+            last = performance.now();
+            raf = requestAnimationFrame(frame);
+        }
+    };
 
     // ---------- Reveal ----------
     const showAll = () => {
@@ -1326,128 +1670,72 @@
             return;
         }
         layer.classList.add('is-revealing');
-        // A fragment answers the cursor as soon as the scan line has inked it in.
-        frags.forEach(el => later(() => el.classList.add('is-ready'), el._delay + 300));
+        // An idea answers the cursor as soon as the scan line has inked it in.
+        items.forEach(({ el, delay }) => later(() => el.classList.add('is-ready'), delay + 300));
         later(showAll, SCAN_MS + 900);
     }
 
-    // Once per visit, one fragment plays by itself to show that they move.
+    // Once per visit, one idea plays by itself to show that they move.
     let preview = null;
     let previewed = reduceMotion;
     function stopPreview() {
         previewed = true;
         if (preview) {
-            const el = preview;
+            const item = preview;
             preview = null;
-            el.classList.remove('is-active', 'is-preview');
-            play(el, false);
+            item.el.classList.remove('is-active', 'is-preview');
+            light(item, false);
         }
     }
     function startPreview() {
         if (previewed || document.hidden || window.scrollY > hero.clientHeight / 3) {
             return;
         }
-        // The one closest to the name is the likeliest to be noticed.
-        const distance = el => Math.hypot(el._center[0] - hero.clientWidth / 2, el._center[1] - hero.clientHeight / 2);
-        const live = frags.filter(el => el.classList.contains('is-live')).sort((a, b) => distance(a) - distance(b));
-        preview = live[Math.min(live.length - 1, 2)] || null;
+        // The largest one that is clear of the name and fully in view.
+        const clear = item => {
+            const x = Math.abs(item.x + offset);
+            return x + item.w / 2 < width / 2 - 8 && (width < 768 || x - item.w / 2 > width * 0.26);
+        };
+        preview = items.filter(clear).sort((a, b) => b.size - a.size)[0] || null;
         if (preview) {
-            preview.classList.add('is-active', 'is-preview');
-            play(preview, true);
+            preview.el.classList.add('is-active', 'is-preview');
+            light(preview, true);
             later(stopPreview, 4200);
         }
     }
 
-    layout();
+    build();
     reveal();
     later(startPreview, SCAN_MS + 1500);
+    new IntersectionObserver(entries => run(entries.at(-1).isIntersecting)).observe(hero);
 
-    // A click on empty space scans in a new set.
-    hero.addEventListener('click', event => {
-        if (event.target !== hero || !layer.classList.contains('is-done') || !window.getSelection().isCollapsed) {
-            return;
-        }
-        stopPreview();
-        layer.classList.replace('is-done', 'is-clearing');
-        setTimeout(() => {
-            layer.classList.remove('is-clearing');
-            scanSeed = newSeed();
-            layout();
-            reveal();
-        }, reduceMotion ? 0 : 300);
-    });
-
-    // The cursor is a second scanner: ink near it shows more strongly. The
-    // fragments also drift a few pixels with it, nearer ones further.
+    // A soft light follows the cursor.
     if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        const REACH = 260;
         const glow = document.createElement('div');
         glow.className = 'ink-glow';
         hero.prepend(glow);
-        // Everything eases toward the cursor in one animation-frame loop that
-        // stops once it settles. Each fragment gets inline styles; a custom
-        // property on the layer restyled every SVG and MathML node inside the
-        // fragments on each move.
-        const drift = { x: 0, y: 0, toX: 0, toY: 0 };
-        const light = { x: 0, y: 0, on: 0, toX: 0, toY: 0, toOn: 0 };
-        let raf = 0;
-        const step = () => {
-            drift.x += (drift.toX - drift.x) * 0.05;
-            drift.y += (drift.toY - drift.y) * 0.05;
-            light.x += (light.toX - light.x) * 0.2;
-            light.y += (light.toY - light.y) * 0.2;
-            light.on += (light.toOn - light.on) * 0.12;
-            const settled = Math.abs(drift.toX - drift.x) < 0.002 && Math.abs(drift.toY - drift.y) < 0.002
-                && Math.abs(light.toX - light.x) < 0.5 && Math.abs(light.toY - light.y) < 0.5 && Math.abs(light.toOn - light.on) < 0.01;
-            glow.style.transform = `translate3d(${f(light.x)}px, ${f(light.y)}px, 0)`;
-            glow.style.opacity = f(light.on);
-            for (const el of frags) {
-                el.style.transform = `translate3d(${f(drift.x * el._depth * -12)}px, ${f(drift.y * el._depth * -8)}px, 0)`;
-                const near = Math.max(0, 1 - Math.hypot(el._center[0] - light.x, el._center[1] - light.y) / REACH);
-                // Coarse steps, smoothed by the CSS transition, keep style changes few.
-                const level = Math.round(near * near * (3 - 2 * near) * light.on * 10) / 10;
-                if (level !== el._level) {
-                    el._level = level;
-                    el.style.opacity = level ? f(0.2 + level * 0.42) : '';
-                }
-            }
-            raf = settled ? 0 : requestAnimationFrame(step);
-        };
-        const wake = () => {
-            raf = raf || requestAnimationFrame(step);
-        };
         hero.addEventListener('pointermove', event => {
             const box = hero.getBoundingClientRect();
-            light.toX = event.clientX - box.left;
-            light.toY = event.clientY - box.top;
-            if (!light.toOn && light.on < 0.05) {
-                light.x = light.toX;
-                light.y = light.toY;
-            }
-            light.toOn = 1;
-            drift.toX = light.toX / box.width * 2 - 1;
-            drift.toY = light.toY / box.height * 2 - 1;
-            wake();
+            glow.style.transform = `translate3d(${f(event.clientX - box.left)}px, ${f(event.clientY - box.top)}px, 0)`;
+            glow.style.opacity = 1;
         });
         hero.addEventListener('pointerleave', () => {
-            light.toOn = 0;
-            drift.toX = 0;
-            drift.toY = 0;
-            wake();
+            glow.style.opacity = 0;
         });
     }
 
     let resizeTimer;
-    let lastWidth = hero.clientWidth;
     window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
-            if (hero.clientWidth === lastWidth) {
-                return; // ignore mobile URL-bar height changes
+            if (hero.clientWidth === width && hero.clientHeight === height) {
+                return;
             }
-            lastWidth = hero.clientWidth;
             stopPreview();
-            layout();
+            release();
+            hot = null;
+            offset = 0;
+            build();
             showAll();
         }, 150);
     });
