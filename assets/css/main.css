@@ -171,6 +171,13 @@ h3 {
     overflow: hidden;
 }
 
+/* Only as wide as the text, so the drawings beside it can be hovered. */
+#full-name,
+#tagline {
+    width: fit-content;
+    margin-inline: auto;
+}
+
 #full-name {
     padding: 10px 0;
     font-weight: 750;

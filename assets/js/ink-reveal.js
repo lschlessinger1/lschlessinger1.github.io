@@ -16,10 +16,13 @@
     const SCAN_MS = 2400;
     let uid = 0;
 
-    const rand = (seed => () => {
+    // One seed per visit, so a resize lays out the same fragments again.
+    const SEED = 1 + Math.floor(Math.random() * 2147483645);
+    let seed = SEED;
+    const rand = () => {
         seed = (seed * 16807) % 2147483647;
         return (seed - 1) / 2147483646;
-    })(1 + Math.floor(Math.random() * 2147483645));
+    };
     const shuffle = list => list.map(v => [rand(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
     const f = n => +n.toFixed(2);
 
@@ -107,7 +110,8 @@
     const sm = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
     const seg = (t, a, b) => sm((t - a) / (b - a));
     const pd = pts => pts.map((p, i) => `${i ? 'L' : 'M'}${f(p[0])} ${f(p[1])}`).join('');
-    const dot = (x, y, r = 1.8, extra = '') => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="currentColor" stroke="none" ${extra}/>`;
+    // The parser keeps the first of two fill attributes, so only add the default when extra has none.
+    const dot = (x, y, r = 1.8, extra = '') => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" ${extra.includes('fill=') ? '' : 'fill="currentColor"'} stroke="none" ${extra}/>`;
     const ACC = 'var(--ink-accent)';
     const range = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
     const wire = (V, E, rot, tilt, cx, cy, s) => {
@@ -364,7 +368,7 @@
             return `<path d="M3 38.5h40M49 38.5h40" opacity=".45"/>${g(4, sx, ACC)}${g(50, sp)}`;
         } },
         // E = mc²: a mass bursts into light, then gathers again.
-        'E = mc^2': { w: 64, h: 48, draw(t) {
+        'E = mc^2': { w: 64, h: 48, still: 1.2, draw(t) {
             const tt = t % 2.8;
             const burst = seg(tt, 0.5, 1.9);
             const m = 1 - seg(tt, 0.4, 0.6) + seg(tt, 2.2, 2.8);
@@ -884,7 +888,7 @@
                 }
             };
             if (reduceMotion) {
-                box.firstChild.innerHTML = demo.draw(2);
+                box.firstChild.innerHTML = demo.draw(demo.still ?? 2);
                 hooks = null;
             }
         }
@@ -922,6 +926,7 @@
     }
 
     function layout() {
+        seed = SEED;
         const scan = layer.querySelector('.ink-scan');
         layer.textContent = '';
         if (scan) {
@@ -931,7 +936,7 @@
         const width = hero.clientWidth;
         const height = hero.clientHeight;
         const small = width < 576;
-        const nDrawings = small ? 3 : 7;
+        const nDrawings = small ? 2 : 7;
         const nTexts = small ? 4 : Math.max(6, Math.round(width / 115));
         const nav = document.querySelector('.navbar');
         const topSafe = nav ? Math.max(0, nav.offsetHeight - hero.offsetTop) : 0;
@@ -940,6 +945,10 @@
             ...shuffle(DRAWINGS).slice(0, nDrawings).map(([, fn]) => makeFragment('drawing', fn)),
             ...shuffle(TEXTS).slice(0, nTexts + 4).map(([kind, text]) => makeFragment(kind, text))
         ]);
+        if (small) {
+            // Few fit on a phone, so give the drawings first pick of the space.
+            pool.sort((a, b) => b.classList.contains('ink-drawing') - a.classList.contains('ink-drawing'));
+        }
         pool.forEach(el => layer.appendChild(el));
         // Reserve room for the hover demo, which is centred on the fragment.
         const sizes = pool.map(el => {
@@ -950,12 +959,20 @@
         });
 
         const cols = small ? 2 : Math.max(4, Math.round(width / 210));
-        const rows = small ? 4 : 5;
+        const rows = 5;
         const cw = width / cols;
         const ch = (height - topSafe) / rows;
+        // Keep clear of the name and tagline. Phones have only a narrow band above
+        // and below them, so there the test is the text's own box, not an ellipse.
+        const top = hero.getBoundingClientRect().top;
+        const textTop = document.getElementById('full-name').getBoundingClientRect().top - top;
+        const textBottom = document.getElementById('tagline').getBoundingClientRect().bottom - top;
         const inCenter = (x, y, w, h) => {
-            const cx = (x + w / 2 - width / 2) / (width * (small ? 0.55 : 0.32));
-            const cy = (y + h / 2 - height / 2) / (height * (small ? 0.42 : 0.3));
+            if (small) {
+                return y + h > textTop && y < textBottom + 4;
+            }
+            const cx = (x + w / 2 - width / 2) / (width * 0.32);
+            const cy = (y + h / 2 - (textTop + textBottom) / 2) / (height * 0.3);
             return cx * cx + cy * cy < 1;
         };
         const free = [];
@@ -977,13 +994,13 @@
             }
             for (let k = 0; k < cells.length; k++) {
                 const [x0, y0] = cells[k];
-                for (let tries = 0; tries < 8; tries++) {
+                for (let tries = 0; tries < (small ? 24 : 8); tries++) {
                     const x = Math.min(width - w - 14, Math.max(14, x0 + rand() * Math.max(1, cw - w)));
                     const y = Math.min(height - h - 14, Math.max(topSafe + 12, y0 + rand() * Math.max(1, ch - h)));
                     if (inCenter(x, y, w, h)) {
                         continue;
                     }
-                    const box = [x - 18, y - 12, x + w + 18, y + h + 12];
+                    const box = small ? [x - 8, y - 4, x + w + 8, y + h + 4] : [x - 18, y - 12, x + w + 18, y + h + 12];
                     if (boxes.some(o => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1])) {
                         continue;
                     }
@@ -1017,7 +1034,7 @@
                 el._t = setTimeout(() => {
                     el.classList.remove('is-active');
                     play(el, false);
-                }, 2200);
+                }, 4500);
             });
         });
     }
