@@ -197,6 +197,17 @@ main p {text-wrap:pretty}
 /* Keyboard focus: a ring that stands out on the dark menu. */
 .navbar a:focus-visible,.navbar button:focus-visible {outline:3px solid #8ed1fc;outline-offset:-3px;box-shadow:none}
 
+/* Menu: brighter links, and phone items that start under the site name. */
+.navbar-dark .navbar-nav .nav-link:not(.active,:hover,:focus-visible) {color:rgba(255,255,255,.76)}
+@media(max-width:767.98px){.navbar-nav .nav-link{padding-inline:.25rem!important}}
+
+/* Tablet cards show the whole figure instead of cropping its sides.
+   The image and the drawn search path share one box, so they stay aligned. */
+@media(max-width:991px) and (min-width:576px){.featured-media.result-fill img,.featured-media.result-fill .search-draw{position:absolute;inset:0;margin:auto;width:calc(100% - 24px);height:auto;aspect-ratio:720/486}}
+
+/* Dark mode: no pale frame around an enlarged image. */
+@media (prefers-color-scheme:dark){.image-viewport{background:var(--color-card-bg)}}
+
 /* Paper: content only, dark on white. */
 @media print {
     .navbar,.skip-link,#hero-ink,.enlarge-image,.footer {display:none!important}

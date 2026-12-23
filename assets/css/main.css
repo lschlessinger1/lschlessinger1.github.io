@@ -113,7 +113,7 @@ h3 {
 
 @supports (backdrop-filter: blur(12px)) {
     .navbar.bg-dark {
-        background-color: rgba(7, 21, 37, 0.86) !important;
+        background-color: rgba(7, 21, 37, 0.95) !important;
         backdrop-filter: blur(12px);
     }
 }
