@@ -29,15 +29,22 @@ function bootMenu({ duration = '0.35s' } = {}) {
     menu.getBoundingClientRect = () => ({ height: menu.classes.has('show') ? 240 : parseFloat(menu.style.height) || 0 });
     const toggle = new FakeElement(['navbar-toggler']);
     toggle.setAttribute('aria-expanded', 'false');
+    toggle.focus = () => { document.activeElement = toggle; };
     const link = new FakeElement();
     link.closest = selector => (selector === 'a[href^="#"]' ? link : null);
     const other = new FakeElement();
     other.closest = () => null;
+    menu.contains = element => element === link;
     let shown = 0;
     menu.addEventListener('menu:shown', () => { shown += 1; });
 
+    const listeners = {};
     const document = {
-        addEventListener(name, listener) { if (name === 'DOMContentLoaded') listener(); },
+        activeElement: null,
+        addEventListener(name, listener) {
+            if (name === 'DOMContentLoaded') listener();
+            else listeners[name] = listener;
+        },
         getElementById: id => ({ navbarCollapse: menu, 'copyright-year': { textContent: '' } })[id] ?? null,
         querySelector(selector) {
             assert.equal(selector, '[aria-controls="navbarCollapse"]');
@@ -66,6 +73,9 @@ function bootMenu({ duration = '0.35s' } = {}) {
     };
     return {
         menu, toggle, link, other, endTransition, tap,
+        focus: element => { document.activeElement = element; },
+        focused: () => document.activeElement,
+        press: key => listeners.keydown({ key }),
         shown: () => shown,
         state: () => [...menu.classes].filter(name => ['collapse', 'collapsing', 'show'].includes(name)).sort().join(' ')
     };
@@ -127,4 +137,27 @@ test('with reduced motion the menu opens and closes at once', () => {
     assert.equal(nav.shown(), 1);
     nav.toggle.dispatchEvent(new Event('click'));
     assert.equal(nav.state(), 'collapse');
+});
+
+test('Escape closes an open menu and moves focus out of it', () => {
+    const nav = bootMenu({ duration: '0s' });
+    nav.press('Escape');
+    assert.equal(nav.focused(), null);
+    nav.toggle.dispatchEvent(new Event('click'));
+    nav.focus(nav.link);
+    nav.press('a');
+    assert.equal(nav.state(), 'collapse show');
+    nav.press('Escape');
+    assert.equal(nav.state(), 'collapse');
+    assert.equal(nav.toggle.getAttribute('aria-expanded'), 'false');
+    assert.equal(nav.focused(), nav.toggle);
+});
+
+test('Escape leaves focus alone when it is outside the menu', () => {
+    const nav = bootMenu({ duration: '0s' });
+    nav.toggle.dispatchEvent(new Event('click'));
+    nav.focus(nav.other);
+    nav.press('Escape');
+    assert.equal(nav.state(), 'collapse');
+    assert.equal(nav.focused(), nav.other);
 });

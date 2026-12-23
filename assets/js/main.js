@@ -83,4 +83,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!(event.target instanceof Element)) return;
         if (event.target.closest('a[href^="#"]')) close();
     });
+
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || !isOpen()) return;
+        // Do not leave focus on a link that is about to be hidden.
+        if (menu.contains(document.activeElement)) toggle.focus();
+        close();
+    });
 });
