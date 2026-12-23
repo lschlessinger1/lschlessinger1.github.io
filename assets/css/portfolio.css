@@ -138,10 +138,7 @@
 .navbar-nav.has-pill .nav-link.active {background:transparent}
 .navbar-nav.has-pill .nav-link.active:hover {background:rgba(255,255,255,.08)}
 
-/* Contact icons lift and take the link colour on hover. */
-.social-link {transition:transform .25s cubic-bezier(.2,.7,.2,1),color .2s ease,background-color .2s ease}
-.social-link:hover,.social-link:focus-visible {transform:translateY(-3px);color:var(--color-link)}
-@media (prefers-reduced-motion:reduce){.social-link:hover,.social-link:focus-visible{transform:none}#about-section a,.collection-action{transition:none}}
+@media (prefers-reduced-motion:reduce){#about-section a,.collection-action{transition:none}}
 
 /* Selected work: three large cards. Research and Projects: compact rows listing everything. */
 @media(min-width:992px){.featured-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.featured-body h3{font-size:1.35rem}}
