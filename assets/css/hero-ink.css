@@ -57,7 +57,8 @@
 }
 
 .ink-link,
-.ink-cell {
+.ink-cell,
+.ink-step {
     position: absolute;
     top: 0;
     left: 0;
@@ -112,6 +113,19 @@
 
 .ink-cell.is-lit {
     opacity: 1;
+}
+
+/* Tiles light up under the cursor, and fade more slowly than they lit. */
+.ink-step {
+    opacity: 0;
+    fill: rgba(142, 209, 252, 0.075);
+    stroke: rgba(142, 209, 252, 0.22);
+    transition: opacity 1.3s ease-out;
+}
+
+.ink-step.is-lit {
+    opacity: 1;
+    transition-duration: 0.12s;
 }
 
 .ink-tiles {
@@ -230,6 +244,12 @@
     animation: none;
     opacity: var(--f, 1);
     transform: translate(-50%, -50%) scale(var(--big, 1));
+}
+
+/* A clicked idea comes closer. */
+.ink-frag.is-in.is-close {
+    z-index: 2;
+    transform: translate(-50%, -50%) scale(var(--closer, 1));
 }
 
 /* The soft light that follows the cursor. */

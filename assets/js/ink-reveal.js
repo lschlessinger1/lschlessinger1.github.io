@@ -1285,6 +1285,8 @@
     let offset = 0;
     let width = 0;
     let height = 0;
+    let unit = 1; // px per unit of the strip
+    let midline = 0; // px from the top to the middle of the strip
 
     // The edges are geodesics; a quadratic through each midpoint is within a pixel.
     function outline({ corners, mids }, px) {
@@ -1404,8 +1406,9 @@
         const nav = document.querySelector('.navbar');
         const topSafe = nav ? Math.max(0, nav.offsetHeight - hero.offsetTop) : 0;
         const half = (height - topSafe) / 2;
-        const unit = half / EDGE;
-        const px = w => [w[0] * unit, topSafe + half + w[1] * unit];
+        unit = half / EDGE;
+        midline = topSafe + half;
+        const px = w => [w[0] * unit, midline + w[1] * unit];
         period = PERIOD * unit;
 
         // Tiles large enough to hold an idea. On phones and tablets the middle is all name,
@@ -1484,7 +1487,12 @@
             style.top = `${f(item.y)}px`;
             style.setProperty('--s', f(scale));
             // Small ideas grow to a readable size while they play.
-            style.setProperty('--big', f(Math.max(scale, Math.min(fit, 1.2))));
+            const big = Math.max(scale, Math.min(fit, 1.2));
+            style.setProperty('--big', f(big));
+            // A clicked one comes closer still, as far as the space beside the name allows.
+            const roomX = small ? width - 32 : 2 * (width * FOCUS - words.half - 20);
+            const roomY = 2 * Math.min(item.y - topSafe, height - item.y) - 12;
+            style.setProperty('--closer', f(Math.max(scale, Math.min(big * 1.5, roomX / w, roomY / h))));
             item.strength = Math.min(0.78, 0.36 + 0.42 * item.size);
             const delay = SCAN_MS * ((wrap(item.x + offset) + width / 2) / width + 0.15) / 1.25;
             item.delay = Math.min(SCAN_MS, Math.max(0, delay));
@@ -1589,7 +1597,7 @@
             focus = null;
             hush();
             clearTimeout(item.timer);
-            item.el.classList.remove('is-active');
+            item.el.classList.remove('is-active', 'is-close');
             if (item !== hot) {
                 light(item, false);
             }
@@ -1622,7 +1630,7 @@
         stopPreview();
         focus = item;
         hush();
-        item.el.classList.add('is-in', 'is-active');
+        item.el.classList.add('is-in', 'is-active', 'is-close');
         light(item, true);
         item.timer = setTimeout(release, 5000);
         if (reduceMotion) {
@@ -1688,6 +1696,56 @@
     window.addEventListener('pointerup', drop);
     window.addEventListener('pointercancel', drop);
 
+    // ---------- Tiles under the cursor ----------
+    // They light up in turn and fade, leaving a short trail.
+    let cursor = null; // px from the banner's top left corner
+    let checked = null; // where the last look was
+    let underfoot = null;
+    function leaveTile() {
+        if (underfoot) {
+            const { el } = underfoot;
+            el.classList.remove('is-lit');
+            setTimeout(() => el.remove(), 1400);
+            underfoot = null;
+        }
+    }
+    function tread() {
+        if (!cursor || drag) {
+            leaveTile();
+            return;
+        }
+        const x = cursor[0] - width / 2 - offset;
+        if (checked && Math.hypot(x - checked[0], cursor[1] - checked[1]) < 3) {
+            return;
+        }
+        checked = [x, cursor[1]];
+        // The tile whose center is nearest, as the hyperbolic plane measures it.
+        const here = toDisk([0, (cursor[1] - midline) / unit]);
+        let least = OUTER / 2;
+        let found = null;
+        TILES.forEach((tile, i) => {
+            const turn = Math.round((x - tile.at[0] * unit) / period);
+            const dx = tile.at[0] + turn * PERIOD - x / unit;
+            const far = Math.abs(dx) < 1 ? distance(here, toDisk([dx, tile.at[1]])) : Infinity;
+            if (far < least) {
+                least = far;
+                found = { tile, turn, key: `${i} ${turn}` };
+            }
+        });
+        if (found?.key === underfoot?.key) {
+            return;
+        }
+        leaveTile();
+        if (found) {
+            const { tile, turn, key } = found;
+            const el = shape('ink-step', `<path d="${outline(tile, w => [(w[0] + turn * PERIOD) * unit, midline + w[1] * unit])}"/>`);
+            web.prepend(el);
+            underfoot = { el, key };
+            el.getBoundingClientRect(); // start from dark, so that the light fades in
+            el.classList.add('is-lit');
+        }
+    }
+
     // The strip drifts slowly, and waits while an idea is playing.
     const DRIFT = -14; // px per second
     let raf = 0;
@@ -1696,7 +1754,7 @@
     const frame = now => {
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
-        const resting = hot || drag || focus || preview || !layer.classList.contains('is-done');
+        const resting = hot || drag || focus || !layer.classList.contains('is-done');
         pace += ((resting ? 0 : 1) - pace) * Math.min(1, dt * 4);
         let dx = DRIFT * pace * dt;
         if (focus) {
@@ -1708,6 +1766,7 @@
         if (Math.abs(dx) > 0.001) {
             slide(dx);
         }
+        tread();
         raf = requestAnimationFrame(frame);
     };
     const run = visible => {
@@ -1763,7 +1822,10 @@
         // Start beside the name, with an idea that leads somewhere.
         const beside = item => width < 768 || Math.abs(item.x + offset) - item.w / 2 > width * 0.24;
         const leads = item => (item.links || []).some(([, , other]) => other.fade > 0.5);
-        const next = (thoughts.length ? linked : items.filter(beside)).filter(item => item.fade > 0.5 && !thoughts.includes(item));
+        const fresh = item => item.fade > 0.5 && !thoughts.includes(item);
+        const leadsOn = linked.filter(fresh);
+        // Phones rarely have room for two linked ideas, so there any other one will do.
+        const next = leadsOn.length || (thoughts.length && width >= 768) ? leadsOn : items.filter(item => beside(item) && fresh(item));
         const item = next.sort((a, b) => leads(b) - leads(a) || b.size - a.size)[0];
         if (!item) {
             return;
@@ -1796,9 +1858,11 @@
             const box = hero.getBoundingClientRect();
             glow.style.transform = `translate3d(${f(event.clientX - box.left)}px, ${f(event.clientY - box.top)}px, 0)`;
             glow.style.opacity = 1;
+            cursor = event.pointerType === 'mouse' ? [event.clientX - box.left, event.clientY - box.top] : null;
         });
         hero.addEventListener('pointerleave', () => {
             glow.style.opacity = 0;
+            cursor = null;
         });
     }
 
