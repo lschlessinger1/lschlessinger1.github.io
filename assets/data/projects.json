@@ -61,10 +61,7 @@
     "link": "https://github.com/lschlessinger1/reddit-community-detection",
     "linkText": "View on GitHub",
     "id": "reddit-community-detection",
-    "year": 2018,
-    "coauthors": [
-      "Sam Griesemer"
-    ]
+    "year": 2018
   },
   {
     "title": "Algorithm implementations",
@@ -86,11 +83,7 @@
     "id": "bayesian-stock-prediction",
     "thumbnailSrc": "assets/img/stocks-figure-thumbnail.webp",
     "imageClass": "result-fill",
-    "year": 2018,
-    "coauthors": [
-      "Elan Miller",
-      "Jon Gross"
-    ]
+    "year": 2018
   },
   {
     "title": "U.S. election cartogram",
@@ -114,10 +107,7 @@
     "id": "income-prediction",
     "thumbnailSrc": "assets/img/income-thumbnail.webp",
     "imageClass": "result-fill",
-    "year": 2018,
-    "coauthors": [
-      "Elan Miller"
-    ]
+    "year": 2018
   },
   {
     "title": "Global terrorism clustering with Spark",

@@ -22,11 +22,11 @@ This file summarizes https://louschlessinger.com/ for language models and AI age
 - [Math problem classification](https://huggingface.co/lschlessinger/bert-finetuned-math-prob-classification): A BERT model fine-tuned on the MATH dataset to classify a problem's topic.
 - [USATT Rating Analyzer](https://lschlessinger-usatt-rating-analyzer.hf.space): A Gradio app that charts USA Table Tennis tournament and league results over time.
 - [Chocolate ratings visualization](https://louschlessinger.com/Chocolate-Rating-Visualization/main.html): A D3 visualization of artisanal chocolate makers, rated by the Manhattan Chocolate Society.
-- [Reddit community detection](https://github.com/lschlessinger1/reddit-community-detection): A survey of community detection algorithms on Reddit data. With Sam Griesemer.
+- [Reddit community detection](https://github.com/lschlessinger1/reddit-community-detection): A survey of community detection algorithms on Reddit data.
 - [Algorithm implementations](https://github.com/lschlessinger1/Algorithms): A collection of algorithm implementations, from AdaBoost and neural networks to the auction algorithm.
-- [Bayesian stock price prediction](https://github.com/lschlessinger1/Bayesian-Stock-Price-Prediction): An evaluation of Bayesian stock price prediction from analyst ratings. With Elan Miller and Jon Gross.
+- [Bayesian stock price prediction](https://github.com/lschlessinger1/Bayesian-Stock-Price-Prediction): An evaluation of Bayesian stock price prediction from analyst ratings.
 - [U.S. election cartogram](https://louschlessinger.com/electoral-map/main.html): A D3 cartogram of U.S. presidential elections from 1940 to 2016.
-- [Income prediction](https://github.com/lschlessinger1/Income-Prediction): An evaluation of several machine learning methods for predicting income from census data. With Elan Miller.
+- [Income prediction](https://github.com/lschlessinger1/Income-Prediction): An evaluation of several machine learning methods for predicting income from census data.
 - [Global terrorism clustering with Spark](https://github.com/lschlessinger1/Global-Terrorism-Database-K-Means): A PySpark k-means clustering of 170,000+ terrorist attack locations from 1970 to 2016.
 - [Image quilting](https://github.com/lschlessinger1/image-quilting): An implementation of Efros and Freeman's image quilting for texture synthesis and transfer.
 - [Procedural terrain generation](https://louschlessinger.com/fractalTerrainGeneration/main.html): A WebGL terrain generator using the Diamond Square algorithm.
