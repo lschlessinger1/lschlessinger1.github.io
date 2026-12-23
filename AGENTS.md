@@ -32,6 +32,7 @@ Personal portfolio website (louschlessinger.com) hosted on GitHub Pages. Static 
 ## Project Structure
 
 - `index.html` — single-page site with Bootstrap layout
+- `404.html` — GitHub Pages' page for missing addresses; keep its paths absolute
 - `assets/css/main.css` — custom styles with CSS custom properties
 - `assets/js/` — `main.js` (mobile menu open/close with Bootstrap's collapse classes, copyright year), `navigation-highlight.js`, `image-viewer.js`, `ink-reveal.js` (hero ink layer) and `page-motion.js` (section reveal, model-search tree, footer ping-pong)
 - `assets/data/` — `projects.json` and `research.json`, rendered into `index.html` at build time

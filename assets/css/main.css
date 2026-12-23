@@ -495,6 +495,69 @@ summary:focus-visible,
     outline-offset: 3px;
 }
 
+/* Phones: keep text 20px from the screen edge (Bootstrap's gutter gives 12px) */
+@media (max-width: 575.98px) {
+    main .container {
+        --bs-gutter-x: 2.5rem;
+    }
+
+    .navbar {
+        padding-inline: 1.25rem;
+    }
+}
+
+/* 404 page */
+.not-found {
+    display: flex;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 2rem 1.25rem;
+    color: var(--color-hero-text);
+    background: var(--color-hero-bg);
+    text-align: center;
+}
+
+.not-found h1 {
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+.not-found p {
+    color: var(--color-hero-muted);
+    font-size: 1.1rem;
+}
+
+.not-found .not-found-code {
+    margin: 0;
+    color: var(--color-accent);
+    font-weight: 700;
+}
+
+.not-found-home {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    margin-top: 0.75rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 0.4rem;
+    color: #0f2742;
+    background: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.not-found-home:hover {
+    color: #0f2742;
+    background: #dbe8f3;
+}
+
+.not-found-home:focus-visible {
+    outline-color: var(--color-accent);
+}
+
 /* Footer */
 .footer {
     position: absolute;
