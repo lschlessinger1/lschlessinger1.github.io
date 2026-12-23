@@ -249,43 +249,28 @@
     100% { opacity: var(--a); filter: blur(0); }
 }
 
-/* Keep the name and tagline clear: the ink fades in to their right, or on
-   narrow screens above and below them. */
-#intro-section .container {
-    pointer-events: none;
-}
-
-#full-name,
-#tagline {
-    margin-inline: 0;
-    pointer-events: auto;
-}
-
+/* Keep the name and tagline clear. The tiles run on faintly behind them. */
 .ink-view {
-    --clear: linear-gradient(90deg, transparent calc(50% + 30px), #000 calc(50% + 190px));
+    --clear: radial-gradient(ellipse 34% 32% at 50% calc(50% + var(--nav-height) / 2), transparent 66%, #000 100%);
     position: absolute;
     inset: 0;
-    /* Unlike the mask, this also keeps faded ideas from catching the cursor. */
-    clip-path: inset(0 0 0 calc(50% + 30px));
     -webkit-mask-image: var(--clear);
     mask-image: var(--clear);
 }
 
 @media (max-width: 1099px) {
     .ink-view {
-        clip-path: none;
-        --clear: radial-gradient(ellipse 75% 34% at 30% calc(50% + var(--nav-height) / 2), transparent 65%, #000 100%);
+        --clear: radial-gradient(ellipse 50% 30% at 50% calc(50% + var(--nav-height) / 2), transparent 65%, #000 100%);
     }
 }
 
 @media (max-width: 767px) {
     #intro-section {
         --hero-space: 128px;
-        padding-inline: 0;
     }
 
     .ink-view {
-        --clear: radial-gradient(ellipse 95% 27% at 40% calc(50% + var(--nav-height) / 2), transparent 65%, #000 100%);
+        --clear: radial-gradient(ellipse 80% 27% at 50% calc(50% + var(--nav-height) / 2), transparent 65%, #000 100%);
     }
 
     .ink-math math {

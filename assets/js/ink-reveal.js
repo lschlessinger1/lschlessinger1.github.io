@@ -1234,13 +1234,12 @@
     const sizeAt = w => Math.cos(2 * w[1]);
     const distance = (a, b) => Math.atanh(Math.min(0.9999999, Math.hypot(...apply(shift([-a[0], -a[1]]), b))));
 
-    const LOOK = { sides: 5, spread: 1.25, minSize: 0.45, both: false, hidden: false };
     // Inradius and circumradius of the tile, whose corners are all right angles.
-    const SIDES = LOOK.sides;
+    const SIDES = 5;
     const INNER = Math.acosh(Math.SQRT1_2 / Math.sin(Math.PI / SIDES));
     const OUTER = Math.acosh(1 / Math.tan(Math.PI / SIDES));
     // How far along the middle until the colored tiling repeats.
-    const PERIOD = 2 * (INNER + (SIDES % 2 ? OUTER : INNER));
+    const PERIOD = 2 * (INNER + OUTER);
 
     // One period of the tiling, in strip coordinates. Four tiles meet at each
     // corner, so they take two colors like a chessboard.
@@ -1271,8 +1270,10 @@
         ...TEXTS.map(([kind, text]) => [text, [kind, text]])
     ]);
 
-    // Where a clicked idea goes: right of the middle, clear of the name on the left.
-    const FOCUS = 0.22;
+    // Where a clicked idea goes, as a share of the width either side of the middle.
+    const FOCUS = 0.34;
+    const GAP = 225; // px between ideas, in the middle of the strip
+    const MIN_SIZE = 0.45;
 
     const track = document.createElement('div');
     track.className = 'ink-track';
@@ -1387,45 +1388,55 @@
         const unit = half / EDGE;
         const px = w => [w[0] * unit, topSafe + half + w[1] * unit];
         period = PERIOD * unit;
-        const copies = Math.max(2, Math.ceil((width + 320) / period));
-        loop = copies * period;
 
         // Tiles large enough to hold an idea. On phones and tablets the middle is all name,
         // so only the tiles above and below it count.
         const box = hero.getBoundingClientRect();
         const textTop = document.getElementById('full-name').getBoundingClientRect().top - box.top;
         const textBottom = document.getElementById('tagline').getBoundingClientRect().bottom - box.top;
-        const spots = [];
-        for (let i = 0; i < copies; i++) {
-            TILES.forEach(tile => {
-                const at = [tile.at[0] + (i - copies / 2) * PERIOD, tile.at[1]];
-                const [x, y] = px(at);
-                const size = 1.27 * sizeAt(at) * Math.min(1, half / 235) * (small ? 1.35 : 1);
-                const margin = 36 * size;
-                if ((LOOK.both || tile.color === 0) && size > LOOK.minSize && !(narrow && y + margin > textTop && y - margin < textBottom)) {
-                    spots.push({ z: toDisk(at), x, y, size });
+        const beside = small ? 0 : width * FOCUS;
+        const findSpots = copies => {
+            const spots = [];
+            for (let i = 0; i < copies; i++) {
+                TILES.forEach(tile => {
+                    const at = [tile.at[0] + (i - copies / 2) * PERIOD, tile.at[1]];
+                    const [x, y] = px(at);
+                    const size = 1.27 * sizeAt(at) * Math.min(1.4, half / 235) * (small ? 1.35 : 1);
+                    const margin = 36 * size;
+                    if (tile.color === 0 && size > MIN_SIZE && !(narrow && y + margin > textTop && y - margin < textBottom)) {
+                        spots.push({ z: toDisk(at), x, y, size });
+                    }
+                });
+            }
+            // Largest first and, among equals, whatever starts out beside the name.
+            const rank = s => -Math.round(s.size * 4) * 1000 + Math.abs(Math.abs(s.x) - beside);
+            spots.sort((a, b) => rank(a) - rank(b));
+
+            // Leave room between ideas, also across the seam where the strip repeats.
+            const roomy = [];
+            spots.forEach(s => {
+                if (roomy.every(o => {
+                    const dx = Math.abs(s.x - o.x);
+                    return Math.hypot(Math.min(dx, loop - dx), (s.y - o.y) * 1.5) > GAP * Math.min(s.size + 0.15, 1.4);
+                })) {
+                    roomy.push(s);
                 }
             });
+            return roomy;
+        };
+        // Make the loop long enough for every idea to have its own tile.
+        let copies = Math.max(2, Math.ceil((width + 320) / period));
+        loop = copies * period;
+        let spots = findSpots(copies);
+        while (spots.length < IDEAS.size && copies < 7) {
+            copies++;
+            loop = copies * period;
+            spots = findSpots(copies);
         }
-        // Largest first and, among equals, whatever starts out beside the name.
-        const beside = small ? 0 : width * FOCUS;
-        const rank = s => -Math.round(s.size * 4) * 1000 + Math.abs(s.x - beside);
-        spots.sort((a, b) => rank(a) - rank(b));
-
-        // Leave room between ideas, also across the seam where the strip repeats.
-        const roomy = [];
-        spots.forEach(s => {
-            if (roomy.every(o => {
-                const dx = Math.abs(s.x - o.x);
-                return Math.hypot(Math.min(dx, loop - dx), (s.y - o.y) * 1.5) > 180 * LOOK.spread * Math.min(s.size + 0.15, 1);
-            })) {
-                roomy.push(s);
-            }
-        });
 
         track.textContent = '';
         layer.append(view);
-        items = [...assign(roomy)].map(([name, spot]) => {
+        items = [...assign(spots)].map(([name, spot]) => {
             const el = makeFragment(...IDEAS.get(name));
             track.append(el);
             return { el, name, home: spot.x, ...spot };
@@ -1546,7 +1557,7 @@
     // How far a clicked idea is from its place beside the name (or, on phones, the middle).
     const awayFromName = item => {
         const x = item.x + offset;
-        return (width < 768 ? 0 : width * FOCUS) - x;
+        return (width < 768 ? 0 : (x < 0 ? -1 : 1) * width * FOCUS) - x;
     };
 
     const onText = target => Boolean(target.closest('#full-name, #tagline, a, button'));
@@ -1601,34 +1612,6 @@
     window.addEventListener('pointerup', drop);
     window.addEventListener('pointercancel', drop);
 
-    // Hidden look: ideas show only near a light, which wanders until the cursor takes over.
-    const lamp = { x: 0, y: 0, cursor: false };
-    function shine(now) {
-        if (!lamp.cursor) {
-            lamp.x += (width * (width < 1100 ? 0.5 + 0.38 * Math.sin(now / 5200) : 0.75 + 0.2 * Math.sin(now / 5200)) - lamp.x) * 0.03;
-            lamp.y += (height * (0.56 + 0.3 * Math.sin(now / 3100)) - lamp.y) * 0.03;
-        }
-        const reach = Math.min(420, width * 0.6);
-        items.forEach(item => {
-            const near = Math.max(0, 1 - Math.hypot(item.x + offset + width / 2 - lamp.x, item.y - lamp.y) / reach);
-            const level = Math.round(near * near * (3 - 2 * near) * 12) / 12;
-            if (level !== item.level) {
-                item.level = level;
-                item.el.style.setProperty('--a', f(0.07 + 0.8 * level));
-                (item.links || []).forEach(el => el.style.setProperty('--l', f(Math.min(...items.filter(o => o.links?.includes(el)).map(o => o.level ?? 0)) * 0.6 + 0.04)));
-            }
-        });
-    }
-    if (LOOK.hidden) {
-        hero.addEventListener('pointermove', event => {
-            const box = hero.getBoundingClientRect();
-            Object.assign(lamp, { x: event.clientX - box.left, y: event.clientY - box.top, cursor: event.pointerType === 'mouse' });
-        });
-        hero.addEventListener('pointerleave', () => {
-            lamp.cursor = false;
-        });
-    }
-
     // The strip drifts slowly, and waits while an idea is playing.
     const DRIFT = -14; // px per second
     let raf = 0;
@@ -1648,9 +1631,6 @@
         }
         if (Math.abs(dx) > 0.001) {
             slide(dx);
-        }
-        if (LOOK.hidden) {
-            shine(now);
         }
         raf = requestAnimationFrame(frame);
     };
@@ -1699,8 +1679,8 @@
         }
         // The largest one that is clear of the name and fully in view.
         const clear = item => {
-            const x = item.x + offset;
-            return Math.abs(x) + item.w / 2 < width / 2 - 8 && (width < 768 || x - item.w / 2 > width * 0.05);
+            const x = Math.abs(item.x + offset);
+            return x + item.w / 2 < width / 2 - 8 && (width < 768 || x - item.w / 2 > width * 0.24);
         };
         preview = items.filter(clear).sort((a, b) => b.size - a.size)[0] || null;
         if (preview) {
