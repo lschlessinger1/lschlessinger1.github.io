@@ -56,14 +56,19 @@
     fill: none;
 }
 
-.ink-link {
+.ink-link,
+.ink-cell {
     position: absolute;
     top: 0;
     left: 0;
     width: 1px;
     height: 1px;
     overflow: visible;
-    opacity: var(--l, 0.38);
+    pointer-events: none;
+}
+
+.ink-link {
+    opacity: 0.38;
     stroke: currentColor;
     stroke-width: 1.1;
     fill: none;
@@ -72,11 +77,39 @@
 
 .ink-link.is-lit {
     opacity: 0.95;
-    stroke: var(--ink-accent);
 }
 
-.ink-tiles,
-.ink-link {
+/* A gold pulse runs from the idea to the ones it belongs with. */
+.ink-pulse {
+    opacity: 0;
+    stroke: var(--ink-accent);
+    stroke-width: 2;
+    stroke-dasharray: 0.3 1;
+    stroke-dashoffset: 0.3;
+}
+
+.ink-link.is-lit .ink-pulse {
+    opacity: 1;
+    animation: ink-pulse 1.5s ease-in-out infinite;
+}
+
+.ink-link.is-backward .ink-pulse {
+    animation-direction: reverse;
+}
+
+/* The tile under an idea lights up with it. */
+.ink-cell {
+    opacity: 0;
+    fill: rgba(142, 209, 252, 0.08);
+    stroke: rgba(142, 209, 252, 0.4);
+    transition: opacity 0.4s ease;
+}
+
+.ink-cell.is-lit {
+    opacity: 1;
+}
+
+.ink-tiles {
     pointer-events: none;
 }
 
@@ -166,14 +199,19 @@
     animation: none;
 }
 
+/* Ideas behind the name are out of reach. */
+.ink-frag.is-faded {
+    pointer-events: none;
+}
+
 .ink-frag.is-in.is-linked {
-    opacity: 0.95;
+    opacity: calc(0.95 * var(--f, 1));
 }
 
 .ink-frag.is-in:hover,
 .ink-frag.is-in.is-active {
     z-index: 1;
-    opacity: 1;
+    opacity: var(--f, 1);
     transform: translate(-50%, -50%) scale(var(--big, 1));
 }
 
@@ -239,17 +277,21 @@
     100% { transform: translateX(125vw); opacity: 0; }
 }
 
+@keyframes ink-pulse {
+    to { stroke-dashoffset: -1; }
+}
+
 @keyframes ink-fade {
     from { opacity: 0; }
 }
 
 @keyframes ink-in {
     0% { opacity: 0; filter: blur(3px); }
-    35% { opacity: 0.75; filter: blur(0); }
+    35% { opacity: calc(0.75 * var(--f, 1)); filter: blur(0); }
     100% { opacity: var(--a); filter: blur(0); }
 }
 
-/* Keep the name and tagline clear. The tiles run on faintly behind them. */
+/* Links fade out around the name; the tiles run on faintly behind it. */
 .ink-view {
     --clear: radial-gradient(ellipse 34% 32% at 50% calc(50% + var(--nav-height) / 2), transparent 66%, #000 100%);
     position: absolute;
@@ -287,8 +329,18 @@
 @media (prefers-reduced-motion: reduce) {
     .ink-frag,
     .ink-link,
+    .ink-cell,
     .ink-art,
     .ink-demo {
         transition: none;
+    }
+
+    .ink-link.is-lit .ink-pulse {
+        opacity: 0;
+        animation: none;
+    }
+
+    .ink-link.is-lit {
+        stroke: var(--ink-accent);
     }
 }

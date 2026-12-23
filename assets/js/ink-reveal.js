@@ -1254,7 +1254,7 @@
             const [tile, color] = queue.shift();
             const at = toStrip(apply(tile, [0, 0]));
             const near = Math.max(0.02, 0.2 * sizeAt(at));
-            if (at[0] < -1 || at[0] > PERIOD + 1 || Math.abs(at[1]) > 0.742 || found.some(t => Math.hypot(t.at[0] - at[0], t.at[1] - at[1]) < near)) {
+            if (at[0] < -1 || at[0] > PERIOD + 1 || Math.abs(at[1]) > 0.762 || found.some(t => Math.hypot(t.at[0] - at[0], t.at[1] - at[1]) < near)) {
                 continue;
             }
             found.push({ at, color, corners: corners.map(z => toStrip(apply(tile, z))), mids: mids.map(z => toStrip(apply(tile, z))) });
@@ -1275,11 +1275,11 @@
     const GAP = 225; // px between ideas, in the middle of the strip
     const MIN_SIZE = 0.45;
 
-    const track = document.createElement('div');
-    track.className = 'ink-track';
-    const view = document.createElement('div'); // stays put, and fades the ideas out around the name
-    view.className = 'ink-view';
-    view.append(track);
+    const block = className => Object.assign(document.createElement('div'), { className });
+    const track = block('ink-track'); // the ideas
+    const web = block('ink-track'); // their links and tiles, which fade out behind the name
+    const view = block('ink-view');
+    view.append(web);
     const SCAN = layer.querySelector('.ink-scan');
     let items = [];
     let loop = 0; // px before the ideas repeat
@@ -1288,28 +1288,36 @@
     let width = 0;
     let height = 0;
 
+    // The edges are geodesics; a quadratic through each midpoint is within a pixel.
+    function outline({ corners, mids }, px) {
+        const v = corners.map(px);
+        const m = mids.map(px);
+        return `M${f(v[0][0])} ${f(v[0][1])}${range(SIDES, k => {
+            const [a, b, mid] = [v[k], v[(k + 1) % SIDES], m[(k + 1) % SIDES]];
+            return `Q${f(2 * mid[0] - (a[0] + b[0]) / 2)} ${f(2 * mid[1] - (a[1] + b[1]) / 2)} ${f(b[0])} ${f(b[1])}`;
+        }).join('')}Z`;
+    }
+
     function drawTiling(px) {
         const paths = ['', ''];
-        TILES.forEach(({ color, corners, mids }) => {
-            const v = corners.map(px);
-            const m = mids.map(px);
-            paths[color] += `M${f(v[0][0])} ${f(v[0][1])}`;
-            for (let k = 1; k <= SIDES; k++) {
-                // The edges are geodesics; a quadratic through the midpoint is within a pixel.
-                const [a, b, mid] = [v[k - 1], v[k % SIDES], m[k % SIDES]];
-                paths[color] += `Q${f(2 * mid[0] - (a[0] + b[0]) / 2)} ${f(2 * mid[1] - (a[1] + b[1]) / 2)} ${f(b[0])} ${f(b[1])}`;
-            }
+        TILES.forEach(tile => {
+            paths[tile.color] += outline(tile, px);
         });
         const copies = Math.ceil(width / period) + 2;
         return `<svg class="ink-tiles" width="${f(copies * period)}" height="${height}"><defs><g id="ink-tile"><path d="${paths[0]}"/><path fill="var(--ink-tile)" d="${paths[1]}"/></g></defs>${
             range(copies, i => `<use href="#ink-tile" x="${f((i - 0.5) * period)}"/>`).join('')}</svg>`;
     }
 
+    const wrap = x => x - Math.round(x / loop) * loop;
+
     // Give each idea the free tile closest to the ideas it belongs with.
     function assign(spots) {
         const groups = shuffle(RELATED);
         const leads = group => group.some(name => FIRST.includes(name));
+        // One lead goes on each side of the name: sound or sound and sight, and model search.
         const order = new Set([
+            shuffle(FIRST.slice(0, 2))[0],
+            FIRST[2],
             ...[...groups].sort((a, b) => leads(b) - leads(a)).flatMap(group => [...group].sort((a, b) => FIRST.includes(b) - FIRST.includes(a))),
             ...shuffle([...IDEAS.keys()])
         ]);
@@ -1351,6 +1359,13 @@
         return pairs;
     }
 
+    const shape = (className, body) => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        el.setAttribute('class', className);
+        el.innerHTML = body;
+        return el;
+    };
+
     function drawLink([a, b], px) {
         // Walk the geodesic from a to b, leaving gaps where it would cross an idea.
         const c = apply(shift([-a.z[0], -a.z[1]]), b.z);
@@ -1368,12 +1383,12 @@
             }
             pen = !blocked;
         }
-        const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        el.setAttribute('class', 'ink-link');
-        el.innerHTML = `<path d="${d}"/>`;
+        // The second path is the pulse that runs along the link on hover.
+        const el = shape('ink-link', `<path d="${d}"/><path class="ink-pulse" pathLength="1" d="${d}"/>`);
         return { el, ends: [a, b], x: (a.x + b.x) / 2, home: (a.x + b.x) / 2, reach: Math.abs(a.x - b.x) / 2 };
     }
 
+    const words = { half: 0, y: 0, tall: 0 }; // the name and tagline, from the middle of the banner
     let movers = []; // ideas and links, each shifted by whole loops as it leaves the view
     function build() {
         seed = scanSeed;
@@ -1394,7 +1409,18 @@
         const box = hero.getBoundingClientRect();
         const textTop = document.getElementById('full-name').getBoundingClientRect().top - box.top;
         const textBottom = document.getElementById('tagline').getBoundingClientRect().bottom - box.top;
+        const widest = Math.max(...['full-name', 'tagline'].map(id => document.getElementById(id).offsetWidth));
+        Object.assign(words, { half: widest / 2, y: (textTop + textBottom) / 2, tall: (textBottom - textTop) / 2 - 8 });
         const beside = small ? 0 : width * FOCUS;
+        // Open with the large middle tiles on either side of the name, not behind it.
+        const middle = TILES.filter(tile => tile.color === 0 && Math.abs(tile.at[1]) < 0.05).map(tile => px(tile.at)[0]);
+        const opening = shiftBy => {
+            const clear = range(5, i => middle.map(x => x + (i - 2) * period + shiftBy)).flat()
+                .filter(x => Math.abs(x) > words.half + 90 && Math.abs(x) < width / 2 - 90);
+            const [left, right] = [Math.max(...clear.filter(x => x < 0)), Math.min(...clear.filter(x => x > 0))];
+            return clear.length * 1000 + (Number.isFinite(left + right) ? 2000 - Math.abs(left + right) : 0);
+        };
+        offset = narrow ? 0 : range(60, i => i / 60 * period).reduce((a, b) => (opening(b) > opening(a) ? b : a));
         const findSpots = copies => {
             const spots = [];
             for (let i = 0; i < copies; i++) {
@@ -1404,12 +1430,12 @@
                     const size = 1.27 * sizeAt(at) * Math.min(1.4, half / 235) * (small ? 1.35 : 1);
                     const margin = 36 * size;
                     if (tile.color === 0 && size > MIN_SIZE && !(narrow && y + margin > textTop && y - margin < textBottom)) {
-                        spots.push({ z: toDisk(at), x, y, size });
+                        spots.push({ z: toDisk(at), x, y, size, cell: outline(tile, w => px([w[0] + (i - copies / 2) * PERIOD, w[1]])) });
                     }
                 });
             }
             // Largest first and, among equals, whatever starts out beside the name.
-            const rank = s => -Math.round(s.size * 4) * 1000 + Math.abs(Math.abs(s.x) - beside);
+            const rank = s => -Math.round(s.size * 4) * 1000 + Math.abs(Math.abs(wrap(s.x + offset)) - beside);
             spots.sort((a, b) => rank(a) - rank(b));
 
             // Leave room between ideas, also across the seam where the strip repeats.
@@ -1435,7 +1461,8 @@
         }
 
         track.textContent = '';
-        layer.append(view);
+        web.textContent = '';
+        layer.append(view, track);
         items = [...assign(spots)].map(([name, spot]) => {
             const el = makeFragment(...IDEAS.get(name));
             track.append(el);
@@ -1447,32 +1474,37 @@
             const [w, h] = sizes[i];
             const fit = Math.min(1.5, 150 / w, 88 / h);
             // Writing stays readable even in the small tiles.
-            const scale = Math.max(fit * item.size, item.el.classList.contains('ink-drawing') ? 0 : Math.min(fit, 0.72));
+            const scale = Math.max(fit * item.size, item.el.classList.contains('ink-drawing') ? 0 : Math.min(fit, 0.8));
             Object.assign(item, { w: w * scale, h: h * scale, reach: w * scale / 2 });
             const { style } = item.el;
             style.top = `${f(item.y)}px`;
             style.setProperty('--s', f(scale));
             // Small ideas grow to a readable size while they play.
             style.setProperty('--big', f(Math.max(scale, Math.min(fit, 1.2))));
-            style.setProperty('--a', f(Math.min(0.72, 0.25 + 0.5 * item.size)));
-            const delay = SCAN_MS * ((item.x + width / 2) / width + 0.15) / 1.25;
+            item.strength = Math.min(0.78, 0.36 + 0.42 * item.size);
+            const delay = SCAN_MS * ((wrap(item.x + offset) + width / 2) / width + 0.15) / 1.25;
             item.delay = Math.min(SCAN_MS, Math.max(0, delay));
             style.setProperty('--d', `${Math.round(item.delay)}ms`);
             listen(item);
         });
         const links = join().map(pair => drawLink(pair, px));
         links.forEach(link => {
-            track.prepend(link.el);
-            link.ends.forEach(item => {
-                (item.links ??= []).push(link.el);
+            web.append(link.el);
+            link.ends.forEach((item, i) => {
+                (item.links ??= []).push([link.el, i === 1]);
             });
         });
-        movers = [...items, ...links];
+        const cells = items.map(item => {
+            item.cellEl = shape('ink-cell', `<path d="${item.cell}"/>`);
+            web.prepend(item.cellEl);
+            return { el: item.cellEl, ends: [item], home: item.home };
+        });
+        movers = [...items, ...links, ...cells];
         movers.forEach(m => {
             m.turn = null;
         });
         layer.innerHTML = drawTiling(px);
-        layer.append(view);
+        layer.append(view, track);
         if (SCAN) {
             layer.append(SCAN);
         }
@@ -1484,6 +1516,7 @@
         offset = (offset + dx) % loop;
         const x = width / 2 + offset;
         track.style.transform = `translate3d(${f(x)}px, 0, 0)`;
+        web.style.transform = track.style.transform;
         const tiles = layer.firstChild;
         tiles.style.transform = `translate3d(${f((x % period + period) % period - period)}px, 0, 0)`;
         movers.forEach(m => {
@@ -1497,6 +1530,17 @@
                     m.el.style.left = `${f(m.x)}px`;
                 }
             }
+            if (m.strength) {
+                // Near the name an idea fades out as a whole.
+                const gap = Math.max((Math.abs(m.x + offset) - words.half - m.w / 2) / 70, (Math.abs(m.y - words.y) - words.tall - m.h / 2) / 26);
+                const fade = Math.round(sm(gap) * 16) / 16;
+                if (fade !== m.fade) {
+                    m.fade = fade;
+                    m.el.style.setProperty('--f', fade);
+                    m.el.style.setProperty('--a', f(m.strength * fade));
+                    m.el.classList.toggle('is-faded', fade < 0.3);
+                }
+            }
         });
     }
 
@@ -1508,7 +1552,11 @@
 
     const light = (item, on) => {
         play(item.el, on);
-        (item.links || []).forEach(el => el.classList.toggle('is-lit', on));
+        item.cellEl.classList.toggle('is-lit', on);
+        (item.links || []).forEach(([el, backward]) => {
+            el.classList.toggle('is-backward', backward);
+            el.classList.toggle('is-lit', on);
+        });
     };
 
     function release() {
