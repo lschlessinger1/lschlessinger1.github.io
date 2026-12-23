@@ -180,3 +180,30 @@
    Only the hover styles are held back; the cards stay clickable. */
 .is-scrolling .featured-card:hover:not(:focus-within),.is-scrolling .work-row:hover:not(:focus-within) {transform:none;box-shadow:none}
 .is-scrolling .featured-card:hover .featured-media img,.is-scrolling .featured-card:hover .search-draw,.is-scrolling .work-row:hover .search-draw,.is-scrolling .work-row:hover .work-row-media img {transform:none}
+
+/* Line breaks: no single word left alone on a paragraph's last line, where browsers support it. */
+main p {text-wrap:pretty}
+#tagline {text-wrap:balance}
+
+/* An odd last card fills its row instead of leaving a gap. */
+@media(min-width:992px){.work-list > .work-row:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* A badge that wraps to two lines keeps tidy corners. */
+.work-award,.work-tag {border-radius:12px}
+
+/* Phones: contact links in an even two-by-two grid. */
+@media(max-width:575.98px){.contact-links{display:grid;grid-template-columns:repeat(2,max-content);column-gap:40px}}
+
+/* Keyboard focus: a ring that stands out on the dark menu. */
+.navbar a:focus-visible,.navbar button:focus-visible {outline:3px solid #8ed1fc;outline-offset:-3px;box-shadow:none}
+
+/* Paper: content only, dark on white. */
+@media print {
+    .navbar,.skip-link,#hero-ink,.enlarge-image,.footer {display:none!important}
+    #intro-section {padding:0 25px 12px;color:#000;background:none}
+    #tagline {color:#333}
+    main section {padding-block:14px!important}
+    .featured-card,.work-row {break-inside:avoid}
+    h2,.work-group-heading {break-after:avoid}
+    .featured-action {padding:0;justify-content:flex-start;color:#005ea8;background:none}
+}
