@@ -1,8 +1,10 @@
-// Hero "ink reveal": a scan line sweeps across the hero once on load and inks
-// in faint equations and small drawings, the way an ink-detection model
-// surfaces letters in the Herculaneum scrolls. Each nods to Lou's work and
-// interests. Hover (or tap) one and it comes alive: drawings animate, and
-// each equation turns into a small animation of what it describes. Purely decorative.
+// Hero banner: small drawings, equations and inscriptions that nod to Lou's
+// work and interests, laid out on the hyperbolic plane (the geometry of
+// Escher's Circle Limit prints) and joined by its curved lines where they
+// belong together. A scan line inks them in once on load, the way an
+// ink-detection model surfaces letters in the Herculaneum scrolls, and then the
+// strip drifts slowly. Hover (or tap) an idea and it comes alive; drag to look
+// around; click one to bring it beside the name. Purely decorative.
 (() => {
     'use strict';
 
@@ -16,9 +18,9 @@
     const SCAN_MS = 2400;
     let uid = 0;
 
-    // One seed per visit, so a resize lays out the same fragments again.
-    const SEED = 1 + Math.floor(Math.random() * 2147483645);
-    let seed = SEED;
+    // One seed per visit, so a resize lays out the same ideas again.
+    const scanSeed = 1 + Math.floor(Math.random() * 2147483645);
+    let seed = scanSeed;
     const rand = () => {
         seed = (seed * 16807) % 2147483647;
         return (seed - 1) / 2147483646;
@@ -591,7 +593,256 @@
         spade: 'M12 2C12 2 3 9 3 14c0 2.8 2.2 5 5 5 1.5 0 2.8-.6 3.5-1.6L10 22h4l-1.5-4.6c.7 1 2 1.6 3.5 1.6 2.8 0 5-2.2 5-5C21 9 12 2 12 2z'
     };
 
+    // ---------- Drawings that are redrawn over time ----------
+    // draw(t) returns the SVG body t seconds after the hover starts; `still` is
+    // the moment shown at rest.
+
+    // Spatial cognition: a dot roams a box, and a grid cell fires at the points
+    // of a hexagonal lattice.
+    const gridCell = () => {
+        const N = 2600;
+        const path = [[24, 24]];
+        const spikes = [];
+        let heading = 0.7;
+        let noise = 7;
+        const step = () => (noise = (noise * 16807) % 2147483647) / 2147483647 - 0.5;
+        const a = 13.5;
+        const h = a * Math.sqrt(3) / 2;
+        for (let i = 1; i < N; i++) {
+            let [x, y] = path[i - 1];
+            heading += step() * 0.75;
+            x += Math.cos(heading) * 1.1;
+            y += Math.sin(heading) * 1.1;
+            if (x < 3 || x > 45) {
+                heading = Math.PI - heading;
+                x = Math.min(45, Math.max(3, x));
+            }
+            if (y < 3 || y > 45) {
+                heading = -heading;
+                y = Math.min(45, Math.max(3, y));
+            }
+            path.push([x, y]);
+            const line = Math.round((y - 24) / h);
+            const shift = (Math.abs(line) % 2) * a / 2;
+            const cx = 24 + shift + Math.round((x - 24 - shift) / a) * a;
+            if (Math.hypot(x - cx, y - 24 - line * h) < 2.7) {
+                spikes.push([i, x, y]);
+            }
+        }
+        return {
+            w: 48, h: 48, still: 7,
+            draw(t) {
+                const n = Math.max(2, Math.min(N, Math.floor((t % 8.5) / 6.5 * N)));
+                const fired = spikes.filter(p => p[0] < n).map(p => `M${f(p[1])} ${f(p[2])}h0`).join('');
+                const trail = n < N ? `<path d="${pd(path.slice(Math.max(0, n - 130), n))}" stroke-width=".8" opacity=".6"/>${dot(...path[n - 1], 2)}` : '';
+                return `<rect x="1" y="1" width="46" height="46" rx="2" opacity=".5"/><path d="${fired}" stroke="${ACC}" stroke-width="1.7" opacity=".75"/>${trail}`;
+            }
+        };
+    };
+
+    // Multimodal: a sound and an image meet at one point.
+    const fusion = () => ({
+        w: 84, h: 50, still: 0,
+        draw(t) {
+            const tt = t % 3.8;
+            const k = seg(tt, 0.4, 1.7) * (1 - seg(tt, 2.9, 3.6));
+            const glow = seg(tt, 1.5, 1.9) * (1 - seg(tt, 2.5, 3));
+            const to = (x, y) => [x + (42 - x) * k, y + (42 - y) * k];
+            const wave = range(61, i => {
+                const env = Math.sin(Math.PI * i / 60) * (0.6 + 0.4 * Math.cos(i * 0.21));
+                return to(2 + i * 0.52, 13 + Math.sin(i * 0.85 + t * 5) * 9 * env);
+            });
+            const image = [0.2, 0.35, 0.3, 0.15, 0.4, 0.9, 0.75, 0.25, 0.3, 0.8, 0.95, 0.45, 0.1, 0.35, 0.5, 0.2].map((v, i) => {
+                const [x, y] = to(58 + (i % 4) * 6, 2 + Math.floor(i / 4) * 6);
+                const size = f(5.2 * (1 - 0.8 * k));
+                return `<rect x="${f(x)}" y="${f(y)}" width="${size}" height="${size}" rx=".6" fill="currentColor" fill-opacity="${v}" stroke="none"/>`;
+            }).join('');
+            return `<path d="M22 25L39 40M66 28L45 40" stroke-dasharray="1.5 3" opacity=".5"/><g opacity="${f(1 - 0.75 * k)}"><path d="${pd(wave)}" stroke-width="1.1"/>${image}</g>
+                <circle cx="42" cy="42" r="${f(3 + glow * 5)}" stroke="${ACC}" opacity="${f(glow * 0.8)}"/>${dot(42, 42, f(2.2 + k * 1.4), `fill="${ACC}"`)}`;
+        }
+    });
+
+    // Escher: one tiling of the plane whose tiles pass from birds to fish. Each
+    // edge has a matching opposite edge, so the tiles always fit together.
+    const tiling = () => {
+        const W = 21;
+        const H = 15;
+        const COLS = 4;
+        const ROWS = 3;
+        const BIRD = {
+            top: [[0, 0], [3, -1.5], [7, -1], [10, -5], [15.5, -9], [14.5, -3], [17, -0.5], [21, 0]],
+            side: [[0, 0], [-1.5, 2], [-6, 4.5], [-1.5, 6], [0.5, 10], [0, 15]]
+        };
+        const FISH = {
+            top: [[0, 0], [2, -2.4], [5, -4], [8.5, -4.6], [12, -4], [15, -2.6], [18, -1], [21, 0]],
+            side: [[0, 0], [-3, 2.5], [-5.4, 5.5], [-5.4, 9], [-3, 12.5], [0, 15]]
+        };
+        const mix = (key, m) => BIRD[key].map((p, i) => [p[0] + (FISH[key][i][0] - p[0]) * m, p[1] + (FISH[key][i][1] - p[1]) * m]);
+        return {
+            w: 98, h: 58, still: 0,
+            draw(t) {
+                const wave = 2.6 * Math.sin(t * 1.5);
+                const m = c => sm((c - 0.5 + wave) / (COLS - 2));
+                let body = '';
+                for (let r = 0; r < ROWS; r++) {
+                    for (let c = 0; c < COLS; c++) {
+                        const at = (pts, dx, dy) => pts.map(p => [9 + c * W + dx + p[0], 11 + r * H + dy + p[1]]);
+                        const top = mix('top', m(c));
+                        const outline = [
+                            ...at(top, 0, 0),
+                            ...at(mix('side', m(c + 1)), W, 0).slice(1),
+                            ...at(top, 0, H).reverse().slice(1),
+                            ...at(mix('side', m(c)), 0, 0).reverse().slice(1)
+                        ];
+                        const eye = at([[0.6 - m(c) * 1.2, 4.2 + m(c) * 1.6]], 0, 0)[0];
+                        body += `<path d="${pd(outline)}Z" fill="currentColor" fill-opacity="${(r + c) % 2 ? 0.55 : 0.08}" stroke-width=".9"/><circle cx="${f(eye[0])}" cy="${f(eye[1])}" r=".9" fill="${(r + c) % 2 ? 'var(--color-hero-bg)' : 'currentColor'}" stroke="none"/>`;
+                    }
+                }
+                return body;
+            }
+        };
+    };
+
+    // Chess: a knight visits every square of a 6 × 6 board once.
+    const knightsTour = () => {
+        const n = 6;
+        const s = 7.8;
+        const JUMPS = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]];
+        const seen = new Set([0]);
+        const tour = [0];
+        const moves = v => JUMPS.map(([dx, dy]) => [v % n + dx, Math.floor(v / n) + dy])
+            .filter(([x, y]) => x >= 0 && y >= 0 && x < n && y < n).map(([x, y]) => y * n + x).filter(q => !seen.has(q));
+        // Go to the square with the fewest ways on, and back up when stuck.
+        const extend = () => tour.length === n * n || moves(tour[tour.length - 1])
+            .map(q => [moves(q).length, q]).sort((a, b) => a[0] - b[0])
+            .some(([, q]) => {
+                seen.add(q);
+                tour.push(q);
+                if (extend()) {
+                    return true;
+                }
+                seen.delete(q);
+                tour.pop();
+                return false;
+            });
+        extend();
+        const at = v => [1 + (v % n + 0.5) * s, 1 + (Math.floor(v / n) + 0.5) * s];
+        const pts = tour.map(at);
+        const squares = range(n * n, v => (v + Math.floor(v / n)) % 2 ? `M${f(1 + (v % n) * s)} ${f(1 + Math.floor(v / n) * s)}h${s}v${s}h${-s}Z` : '').join('');
+        return {
+            w: 49, h: 49, still: 7,
+            draw(t) {
+                const p = Math.min(pts.length - 1, (t % 8) / 6.4 * (pts.length - 1));
+                const i = Math.floor(p);
+                const k = sm((p - i) * 1.6);
+                const next = pts[Math.min(i + 1, pts.length - 1)];
+                const x = pts[i][0] + (next[0] - pts[i][0]) * k;
+                const y = pts[i][1] + (next[1] - pts[i][1]) * k;
+                return `<path d="${squares}" fill="currentColor" fill-opacity=".16" stroke="none"/><rect x="1" y="1" width="${n * s}" height="${n * s}" opacity=".6"/>
+                    <path d="${pd([...pts.slice(0, i + 1), [x, y]])}" stroke-width=".9" opacity=".8"/>${pts.slice(0, i + 1).map(q => dot(...q, 1)).join('')}${dot(x, y, 2.4, `fill="${ACC}"`)}`;
+            }
+        };
+    };
+
+    // Rome: a hand abacus works out 27 + 15 = 42. The upper bead counts five.
+    const abacus = () => ({
+        w: 58, h: 50, still: 1.2,
+        draw(t) {
+            const tt = t % 5;
+            const a = seg(tt, 0.2, 0.8) * (1 - seg(tt, 4.2, 4.8));
+            const b = seg(tt, 1.8, 2.5);
+            const state = [[0, 0, 0], [0, 2, 7], [0, 4, 2]];
+            const bead = (x, y, on) => `<circle cx="${x}" cy="${f(y)}" r="2.5" fill="${on > 0.5 ? ACC : 'currentColor'}" fill-opacity="${on > 0.5 ? 0.95 : 0.35}" stroke="none"/>`;
+            const blend = pick => pick(state[1]) * a * (1 - b) + pick(state[2]) * a * b;
+            return `<rect x="1" y="1" width="56" height="48" rx="3" opacity=".7"/>${[0, 1, 2].map(c => {
+                const x = 12 + c * 17;
+                const five = blend(q => (q[c] >= 5 ? 1 : 0));
+                const ones = range(4, i => {
+                    const on = blend(q => (q[c] % 5 > i ? 1 : 0));
+                    return bead(x, 44 - (3 - i) * 5.2 - on * 5, on);
+                }).join('');
+                return `<path d="M${x} 6V15M${x} 23V44" stroke-width="4.4" opacity=".16"/>${bead(x, 6.5 + five * 8, five)}${ones}`;
+            }).join('')}<path d="M1 19H57" opacity=".5"/>`;
+        }
+    });
+
+    // Model search: Bayesian optimization tries a point, updates its belief, and
+    // tries wherever it expects the most improvement (the lower curve).
+    const modelSearch = () => {
+        const goal = x => Math.exp(-((x - 0.72) ** 2) / 0.012) + 0.55 * Math.exp(-((x - 0.25) ** 2) / 0.02) - 0.3;
+        const kernel = (a, b) => 0.3 * Math.exp(-((a - b) ** 2) / 0.02);
+        const solve = (A, y) => {
+            const M = A.map((line, i) => [...line, y[i]]);
+            for (let i = 0; i < M.length; i++) {
+                for (let j = 0; j < M.length; j++) {
+                    if (j !== i) {
+                        const q = M[j][i] / M[i][i];
+                        M[j] = M[j].map((v, k) => v - q * M[i][k]);
+                    }
+                }
+            }
+            return M.map((line, i) => line[line.length - 1] / line[i]);
+        };
+        const X = range(61, i => i / 60);
+        const tried = [0.08, 0.45];
+        const steps = range(7, () => {
+            const K = tried.map((a, i) => tried.map((b, j) => kernel(a, b) + (i === j ? 1e-4 : 0)));
+            const alpha = solve(K, tried.map(goal));
+            const best = Math.max(...tried.map(goal));
+            const rows = X.map(x => {
+                const k = tried.map(q => kernel(x, q));
+                const mean = k.reduce((sum, v, i) => sum + v * alpha[i], 0);
+                const sd = Math.sqrt(Math.max(1e-6, 0.3 - solve(K, k).reduce((sum, v, i) => sum + v * k[i], 0)));
+                const z = (mean - best) / sd;
+                const pdf = Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
+                const cdf = 1 / (1 + Math.exp(-1.7 * z));
+                return [mean, sd, Math.max(0, (mean - best) * cdf + sd * pdf)];
+            });
+            const top = Math.max(...rows.map(q => q[2]));
+            const pick = X[rows.findIndex(q => q[2] === top)];
+            const out = { rows, top, pick, seen: [...tried] };
+            tried.push(pick);
+            return out;
+        });
+        const px = x => 3 + x * 84;
+        const py = y => 21 - y * 17;
+        return {
+            w: 90, h: 50, still: 4.8,
+            draw(t) {
+                const { rows, top, pick, seen } = steps[Math.min(steps.length - 1, Math.floor((t % 6.2) / 0.75))];
+                const best = seen.reduce((q, x) => (goal(x) > goal(q) ? x : q));
+                const band = [...X.map((x, i) => [px(x), py(rows[i][0] + rows[i][1])]), ...X.map((x, i) => [px(x), py(rows[i][0] - rows[i][1])]).reverse()];
+                const gain = X.map((x, i) => [px(x), 48 - rows[i][2] / top * 9]);
+                return `<path d="${pd(band)}Z" fill="currentColor" fill-opacity=".14" stroke="none"/><path d="${pd(X.map((x, i) => [px(x), py(rows[i][0])]))}"/>
+                    <path d="M3 48.5H87" opacity=".4"/><path d="${pd(gain)}" stroke-width=".9" opacity=".7"/><path d="M${f(px(pick))} 38V${f(py(goal(pick)))}" stroke="${ACC}" stroke-dasharray="1.5 2"/>
+                    ${seen.map(x => dot(px(x), py(goal(x)), 1.8)).join('')}<circle cx="${f(px(best))}" cy="${f(py(goal(best)))}" r="4" stroke="${ACC}"/>`;
+            }
+        };
+    };
+
+    // Fragments about the same thing: hovering one faintly lights the others.
+    const RELATED = [
+        ['Audio · A waveform', 'Audio · A spectrogram', 'X(f) = ∫ x(t) e^{−2πift} dt', 'Multimodal · Sound and sight'],
+        ['Vision · A V1 receptive field', 'softmax(QK^T/√d)V', 'Multimodal · Sound and sight', 'saper vedere'],
+        ['Chess · The knight', "Chess · A knight's tour", '1. e4 c5'],
+        ['SPQR', 'Rome · A hand abacus', 'ΦΙΛΟΔΗΜΟΥ', 'ΠΕΡΙ ΚΑΚΙΩΝ', 'Cuneiform · The Epic of Gilgamesh'],
+        ['Leonardo · Vitruvian Man', 'saper vedere', 'Mondrian · Composition with Red, Blue and Yellow'],
+        ['Escher · The impossible triangle', 'Escher · Birds and fish', 'G ↔ ¬Prov(⌜G⌝)', 'MI → MIU → … → MU?', 'λx.x'],
+        ['Model search · Bayesian optimization', 'f ∼ GP(m, k)', 'θ ← θ − η∇L', 'P(y | do(x))'],
+        ['Spatial cognition · A grid cell', 'Euler · A cube: 8 − 12 + 6 = 2', 'V − E + F = 2'],
+        ['Table tennis · Topspin and the Magnus effect', 'δS = 0'],
+        ['Poker · Pocket aces', 'H = −Σ p log p', 'P(y | do(x))'],
+        ['iℏ∂_tψ = Ĥψ', 'Δx Δp ≥ ℏ/2', 'E = mc^2', 'S = A/4', 'δS = 0'],
+        ['ζ(s) = Σ n^{−s}', 'e^{iπ} + 1 = 0', '1729 = 1^3 + 12^3 = 9^3 + 10^3']
+    ];
+
     const DRAWINGS = [
+        ['Spatial cognition · A grid cell', gridCell],
+        ['Multimodal · Sound and sight', fusion],
+        ['Escher · Birds and fish', tiling],
+        ["Chess · A knight's tour", knightsTour],
+        ['Rome · A hand abacus', abacus],
+        ['Model search · Bayesian optimization', modelSearch],
         // Table tennis: a topspin loop over the net, bounce, and away.
         ['Table tennis · Topspin and the Magnus effect', () => {
             const ball = 'M0 0 Q36 -30 74 17 Q88 -4 112 4';
@@ -838,65 +1089,86 @@
     ];
 
     // ---------- Build, measure and place ----------
-    function makeFragment(kind, content) {
+    let frags = [];
+    let timers = [];
+    const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+    const clearTimers = () => {
+        timers.forEach(clearTimeout);
+        timers = [];
+    };
+
+    // Redraw `target` with draw(t) every frame from enter() until shortly after leave().
+    function animate(el, target, draw, atRest) {
+        let raf = 0;
+        let start = 0;
+        const frame = now => {
+            start = start || now;
+            target.innerHTML = draw(Math.max(0, now - start) / 1000);
+            raf = requestAnimationFrame(frame);
+        };
+        return {
+            enter() {
+                cancelAnimationFrame(raf);
+                start = 0;
+                raf = requestAnimationFrame(frame);
+            },
+            leave() {
+                // Let the fade-out finish before stopping.
+                setTimeout(() => {
+                    if (!el.matches(':hover') && !el.classList.contains('is-active')) {
+                        cancelAnimationFrame(raf);
+                        raf = 0;
+                        atRest?.();
+                    }
+                }, 400);
+            }
+        };
+    }
+
+    function makeFragment(kind, content, name = content) {
         const el = document.createElement('div');
         el.className = `ink-frag ink-${kind}`;
+        el.dataset.name = name;
         const art = document.createElement('div');
         art.className = 'ink-art';
-        let hooks = null;
+        el.append(art);
+        const demo = kind !== 'drawing' && DEMOS[content];
         if (kind === 'drawing') {
             const d = content();
-            art.innerHTML = d.svg;
-            if (d.init) {
-                hooks = d.init(art);
+            if (d.draw) {
+                // At rest the accent color stays out, like the other drawings.
+                const still = d.draw(d.still).replaceAll(ACC, 'currentColor');
+                art.innerHTML = svg(d.w, d.h, still);
+                const target = art.firstChild;
+                el._hooks = animate(el, target, d.draw, () => {
+                    target.innerHTML = still;
+                });
+                el.classList.add('is-live');
+            } else {
+                art.innerHTML = d.svg;
+                el._hooks = d.init ? d.init(art) : null;
             }
         } else if (kind === 'math') {
             art.innerHTML = toMathML(content);
         } else {
             art.textContent = content;
         }
-        el.append(art);
-        const demo = kind !== 'drawing' && DEMOS[content];
         if (demo) {
             const box = document.createElement('div');
             box.className = 'ink-demo';
-            box.innerHTML = svg(demo.w, demo.h, demo.draw(0));
+            box.innerHTML = svg(demo.w, demo.h, demo.draw(reduceMotion ? demo.still ?? 2 : 0));
             el.append(box);
-            el.classList.add('has-demo');
-            const target = box.firstChild;
-            let raf = 0;
-            let start = 0;
-            const frame = now => {
-                start = start || now;
-                target.innerHTML = demo.draw(Math.max(0, now - start) / 1000);
-                raf = requestAnimationFrame(frame);
-            };
-            hooks = {
-                enter() {
-                    cancelAnimationFrame(raf);
-                    start = 0;
-                    raf = requestAnimationFrame(frame);
-                },
-                leave() {
-                    // Let the fade-out finish before stopping.
-                    setTimeout(() => {
-                        if (!el.matches(':hover') && !el.classList.contains('is-active')) {
-                            cancelAnimationFrame(raf);
-                            raf = 0;
-                        }
-                    }, 400);
-                }
-            };
-            if (reduceMotion) {
-                box.firstChild.innerHTML = demo.draw(demo.still ?? 2);
-                hooks = null;
-            }
+            el.classList.add('has-demo', 'is-live');
+            el._hooks = animate(el, box.firstChild, t => demo.draw(t));
         }
-        el._hooks = hooks;
         return el;
     }
 
     function play(el, entering) {
+        const related = RELATED.filter(group => group.includes(el.dataset.name)).flat();
+        frags.forEach(frag => {
+            frag.classList.toggle('is-linked', entering && frag !== el && related.includes(frag.dataset.name));
+        });
         if (reduceMotion) {
             return;
         }
@@ -925,182 +1197,689 @@
         }
     }
 
-    function layout() {
-        seed = SEED;
-        const scan = layer.querySelector('.ink-scan');
-        layer.textContent = '';
-        if (scan) {
-            layer.appendChild(scan);
+    // ---------- The curved banner ----------
+    // The hyperbolic plane, tiled by right-angled polygons and drawn in the band
+    // model: an endless strip in which tiles shrink toward the top and bottom
+    // edges. Moving along the strip is a plain sideways shift, so everything is
+    // laid out once and the browser only slides two layers.
+    //
+    // Points are complex numbers [re, im] in the Poincaré disk, and isometries are
+    // pairs [a, b] that send z to (az + b) / (conj(b)z + conj(a)).
+    const TAU = Math.PI * 2;
+    const add = (p, q) => [p[0] + q[0], p[1] + q[1]];
+    const mul = (p, q) => [p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0]];
+    const conj = p => [p[0], -p[1]];
+    const div = (p, q) => {
+        const n = q[0] * q[0] + q[1] * q[1];
+        return [(p[0] * q[0] + p[1] * q[1]) / n, (p[1] * q[0] - p[0] * q[1]) / n];
+    };
+    const apply = ([a, b], z) => div(add(mul(a, z), b), add(mul(conj(b), z), conj(a)));
+    const compose = ([a, b], [c, d]) => [add(mul(a, c), mul(b, conj(d))), add(mul(a, d), mul(b, conj(c)))];
+    const shift = p => {
+        const k = 1 / Math.sqrt(1 - p[0] * p[0] - p[1] * p[1]);
+        return [[k, 0], [p[0] * k, p[1] * k]];
+    };
+    const polar = (r, t) => [r * Math.cos(t), r * Math.sin(t)];
+    // Disk to strip (the inverse hyperbolic tangent) and back.
+    const toStrip = z => {
+        const q = div([1 + z[0], z[1]], [1 - z[0], -z[1]]);
+        return [Math.log(q[0] * q[0] + q[1] * q[1]) / 4, Math.atan2(q[1], q[0]) / 2];
+    };
+    const toDisk = w => {
+        const p = polar(Math.exp(2 * w[0]), 2 * w[1]);
+        return div([p[0] - 1, p[1]], [p[0] + 1, p[1]]);
+    };
+    // Strip half-height, and size relative to the middle of the strip.
+    const EDGE = Math.PI / 4;
+    const sizeAt = w => Math.cos(2 * w[1]);
+    const distance = (a, b) => Math.atanh(Math.min(0.9999999, Math.hypot(...apply(shift([-a[0], -a[1]]), b))));
+
+    // Inradius and circumradius of the tile, whose corners are all right angles.
+    const SIDES = 5;
+    const INNER = Math.acosh(Math.SQRT1_2 / Math.sin(Math.PI / SIDES));
+    const OUTER = Math.acosh(1 / Math.tan(Math.PI / SIDES));
+    // How far along the middle until the colored tiling repeats.
+    const PERIOD = 2 * (INNER + OUTER);
+
+    // One period of the tiling, in strip coordinates. Four tiles meet at each
+    // corner, so they take two colors like a chessboard.
+    const TILES = (() => {
+        const mids = range(SIDES, k => polar(Math.tanh(INNER / 2), k * TAU / SIDES));
+        const corners = range(SIDES, k => polar(Math.tanh(OUTER / 2), (k + 0.5) * TAU / SIDES));
+        // A half turn about the middle of an edge lands on the next tile.
+        const turns = mids.map(m => compose(compose(shift(m), [[0, 1], [0, 0]]), shift([-m[0], -m[1]])));
+        const found = [];
+        const queue = [[[[1, 0], [0, 0]], 0]];
+        while (queue.length) {
+            const [tile, color] = queue.shift();
+            const at = toStrip(apply(tile, [0, 0]));
+            const near = Math.max(0.02, 0.2 * sizeAt(at));
+            if (at[0] < -1 || at[0] > PERIOD + 1 || Math.abs(at[1]) > 0.762 || found.some(t => Math.hypot(t.at[0] - at[0], t.at[1] - at[1]) < near)) {
+                continue;
+            }
+            found.push({ at, color, corners: corners.map(z => toStrip(apply(tile, z))), mids: mids.map(z => toStrip(apply(tile, z))) });
+            turns.forEach(turn => queue.push([compose(tile, turn), 1 - color]));
         }
-        layer.classList.remove('is-done', 'is-revealing');
-        const width = hero.clientWidth;
-        const height = hero.clientHeight;
-        const small = width < 576;
-        const nDrawings = small ? 2 : 7;
-        const nTexts = small ? 4 : Math.max(6, Math.round(width / 115));
+        return found.filter(t => t.at[0] > -0.01 && t.at[0] < PERIOD - 0.01);
+    })();
+
+    // Lou's own subjects come first, next to the name.
+    const FIRST = ['Audio · A waveform', 'Multimodal · Sound and sight', 'Model search · Bayesian optimization'];
+    const IDEAS = new Map([
+        ...DRAWINGS.map(([name, fn]) => [name, ['drawing', fn, name]]),
+        ...TEXTS.map(([kind, text]) => [text, [kind, text]])
+    ]);
+
+    // Where a clicked idea goes, as a share of the width either side of the middle.
+    const FOCUS = 0.34;
+    const GAP = 225; // px between ideas, in the middle of the strip
+    const MIN_SIZE = 0.45;
+
+    const block = className => Object.assign(document.createElement('div'), { className });
+    const track = block('ink-track'); // the ideas
+    const web = block('ink-track'); // their links and tiles
+    const SCAN = layer.querySelector('.ink-scan');
+    let items = [];
+    let loop = 0; // px before the ideas repeat
+    let period = 0; // px before the tiling repeats
+    let offset = 0;
+    let width = 0;
+    let height = 0;
+    let unit = 1; // px per unit of the strip
+    let midline = 0; // px from the top to the middle of the strip
+
+    // The edges are geodesics; a quadratic through each midpoint is within a pixel.
+    function outline({ corners, mids }, px) {
+        const v = corners.map(px);
+        const m = mids.map(px);
+        return `M${f(v[0][0])} ${f(v[0][1])}${range(SIDES, k => {
+            const [a, b, mid] = [v[k], v[(k + 1) % SIDES], m[(k + 1) % SIDES]];
+            return `Q${f(2 * mid[0] - (a[0] + b[0]) / 2)} ${f(2 * mid[1] - (a[1] + b[1]) / 2)} ${f(b[0])} ${f(b[1])}`;
+        }).join('')}Z`;
+    }
+
+    function drawTiling(px) {
+        const paths = ['', ''];
+        TILES.forEach(tile => {
+            paths[tile.color] += outline(tile, px);
+        });
+        const copies = Math.ceil(width / period) + 2;
+        return `<svg class="ink-tiles" width="${f(copies * period)}" height="${height}"><defs><g id="ink-tile"><path d="${paths[0]}"/><path fill="var(--ink-tile)" d="${paths[1]}"/></g></defs>${
+            range(copies, i => `<use href="#ink-tile" x="${f((i - 0.5) * period)}"/>`).join('')}</svg>`;
+    }
+
+    const wrap = x => x - Math.round(x / loop) * loop;
+
+    // Give each idea the free tile closest to the ideas it belongs with.
+    function assign(spots) {
+        const groups = shuffle(RELATED);
+        const leads = group => group.some(name => FIRST.includes(name));
+        // One lead goes on each side of the name: sound or sound and sight, and model search.
+        const order = new Set([
+            shuffle(FIRST.slice(0, 2))[0],
+            FIRST[2],
+            ...[...groups].sort((a, b) => leads(b) - leads(a)).flatMap(group => [...group].sort((a, b) => FIRST.includes(b) - FIRST.includes(a))),
+            ...shuffle([...IDEAS.keys()])
+        ]);
+        const free = [...spots];
+        const placed = new Map();
+        for (const name of order) {
+            if (!free.length) {
+                break;
+            }
+            const kin = groups.filter(group => group.includes(name)).flat().map(n => placed.get(n)).filter(Boolean);
+            let best = 0;
+            let least = Infinity;
+            free.forEach((spot, i) => {
+                const cost = i * 0.004 + (kin.length ? Math.min(...kin.map(k => distance(k.z, spot.z))) : 0);
+                if (cost < least) {
+                    least = cost;
+                    best = i;
+                }
+            });
+            placed.set(name, free.splice(best, 1)[0]);
+        }
+        return placed;
+    }
+
+    // Join each group with the shortest set of geodesics, skipping any long ones.
+    function join() {
+        const pairs = [];
+        RELATED.forEach(group => {
+            const rest = items.filter(item => group.includes(item.name));
+            const joined = rest.splice(0, 1);
+            while (rest.length) {
+                const [, a, b] = joined.flatMap(p => rest.map(q => [distance(p.z, q.z), p, q])).reduce((x, y) => (y[0] < x[0] ? y : x));
+                if (distance(a.z, b.z) < 1.7) {
+                    pairs.push([a, b]);
+                }
+                joined.push(...rest.splice(rest.indexOf(b), 1));
+            }
+        });
+        return pairs;
+    }
+
+    const shape = (className, body) => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        el.setAttribute('class', className);
+        el.innerHTML = body;
+        return el;
+    };
+
+    function drawLink([a, b], px) {
+        // Walk the geodesic from a to b, stopping short of both. A link that would
+        // cross another idea is left out.
+        const c = apply(shift([-a.z[0], -a.z[1]]), b.z);
+        const r = Math.hypot(...c);
+        const back = shift(a.z);
+        const steps = 48;
+        const drawn = [];
+        for (let i = 0; i <= steps; i++) {
+            const s = Math.tanh(Math.atanh(r) * i / steps) / r;
+            const [x, y] = px(toStrip(apply(back, [c[0] * s, c[1] * s])));
+            const over = items.find(o => Math.abs(y - o.y) < o.h / 2 + 4 && Math.abs(x - o.x) < o.w / 2 + 6);
+            if (!over) {
+                drawn.push([x, y]);
+            } else if (over !== a && over !== b) {
+                return null;
+            }
+        }
+        if (drawn.length < 2) {
+            return null;
+        }
+        const d = `M${drawn.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}`;
+        // The second path is the pulse that runs along the link on hover.
+        const dots = [drawn[0], drawn.at(-1)].map(([x, y]) => `<circle cx="${f(x)}" cy="${f(y)}" r="1.8"/>`).join('');
+        const el = shape('ink-link', `<path d="${d}"/>${dots}<path class="ink-pulse" pathLength="1" d="${d}"/>`);
+        return { el, ends: [a, b], x: (a.x + b.x) / 2, home: (a.x + b.x) / 2, points: drawn.filter((p, i) => i % 4 === 0) };
+    }
+
+    const words = { half: 0, y: 0, tall: 0 }; // the name and tagline, from the middle of the banner
+    let movers = []; // ideas and links, each shifted by whole loops as it leaves the view
+    function build() {
+        seed = scanSeed;
+        clearTimers();
+        width = hero.clientWidth;
+        height = hero.clientHeight;
+        const small = width < 768;
+        const narrow = width < 1100;
         const nav = document.querySelector('.navbar');
         const topSafe = nav ? Math.max(0, nav.offsetHeight - hero.offsetTop) : 0;
+        const half = (height - topSafe) / 2;
+        unit = half / EDGE;
+        midline = topSafe + half;
+        const px = w => [w[0] * unit, midline + w[1] * unit];
+        period = PERIOD * unit;
 
-        const pool = shuffle([
-            ...shuffle(DRAWINGS).slice(0, nDrawings).map(([, fn]) => makeFragment('drawing', fn)),
-            ...shuffle(TEXTS).slice(0, nTexts + 4).map(([kind, text]) => makeFragment(kind, text))
-        ]);
-        if (small) {
-            // Few fit on a phone, so give the drawings first pick of the space.
-            pool.sort((a, b) => b.classList.contains('ink-drawing') - a.classList.contains('ink-drawing'));
-        }
-        pool.forEach(el => layer.appendChild(el));
-        // Reserve room for the hover demo, which is centred on the fragment.
-        const sizes = pool.map(el => {
-            const demo = el.querySelector('.ink-demo');
-            const w = el.offsetWidth;
-            const h = el.offsetHeight;
-            return demo ? [w, h, Math.max(w, demo.offsetWidth), Math.max(h, demo.offsetHeight)] : [w, h, w, h];
-        });
-
-        const cols = small ? 2 : Math.max(4, Math.round(width / 210));
-        const rows = 5;
-        const cw = width / cols;
-        const ch = (height - topSafe) / rows;
-        // Keep clear of the name and tagline. Phones have only a narrow band above
-        // and below them, so there the test is the text's own box, not an ellipse.
-        const top = hero.getBoundingClientRect().top;
-        const textTop = document.getElementById('full-name').getBoundingClientRect().top - top;
-        const textBottom = document.getElementById('tagline').getBoundingClientRect().bottom - top;
-        const inCenter = (x, y, w, h) => {
-            if (small) {
-                return y + h > textTop && y < textBottom + 4;
-            }
-            const cx = (x + w / 2 - width / 2) / (width * 0.32);
-            const cy = (y + h / 2 - (textTop + textBottom) / 2) / (height * 0.3);
-            return cx * cx + cy * cy < 1;
+        // Tiles large enough to hold an idea. On phones and tablets the middle is all name,
+        // so only the tiles above and below it count.
+        const box = hero.getBoundingClientRect();
+        const textTop = document.getElementById('full-name').getBoundingClientRect().top - box.top;
+        const textBottom = document.getElementById('tagline').getBoundingClientRect().bottom - box.top;
+        const widest = Math.max(...['full-name', 'tagline'].map(id => document.getElementById(id).offsetWidth));
+        Object.assign(words, { half: widest / 2, y: (textTop + textBottom) / 2, tall: (textBottom - textTop) / 2 - 8 });
+        const beside = small ? 0 : width * FOCUS;
+        // Open with the large middle tiles on either side of the name, not behind it.
+        const middle = TILES.filter(tile => tile.color === 0 && Math.abs(tile.at[1]) < 0.05).map(tile => px(tile.at)[0]);
+        const opening = shiftBy => {
+            const clear = range(5, i => middle.map(x => x + (i - 2) * period + shiftBy)).flat()
+                .filter(x => Math.abs(x) > words.half + 90 && Math.abs(x) < width / 2 - 90);
+            const [left, right] = [Math.max(...clear.filter(x => x < 0)), Math.min(...clear.filter(x => x > 0))];
+            return clear.length * 1000 + (Number.isFinite(left + right) ? 2000 - Math.abs(left + right) : 0);
         };
-        const free = [];
-        for (let r = 0; r < rows; r++) {
-            for (let c = 0; c < cols; c++) {
-                free.push([c * cw, topSafe + r * ch]);
+        offset = narrow ? 0 : range(60, i => i / 60 * period).reduce((a, b) => (opening(b) > opening(a) ? b : a));
+        const findSpots = copies => {
+            const spots = [];
+            for (let i = 0; i < copies; i++) {
+                TILES.forEach(tile => {
+                    const at = [tile.at[0] + (i - copies / 2) * PERIOD, tile.at[1]];
+                    const [x, y] = px(at);
+                    const size = 1.27 * sizeAt(at) * Math.min(1.4, half / 235) * (small ? 1.35 : 1);
+                    const margin = 36 * size;
+                    if (tile.color === 0 && size > MIN_SIZE && !(narrow && y + margin > textTop && y - margin < textBottom)) {
+                        spots.push({ z: toDisk(at), x, y, size, cell: outline(tile, w => px([w[0] + (i - copies / 2) * PERIOD, w[1]])) });
+                    }
+                });
             }
-        }
-        const cells = shuffle(free);
-        const boxes = [];
-        let texts = 0;
-        let drawings = 0;
-        pool.forEach((el, i) => {
-            const [tw, th, w, h] = sizes[i];
-            const isDrawing = el.classList.contains('ink-drawing');
-            if ((isDrawing && drawings >= nDrawings) || (!isDrawing && texts >= nTexts)) {
-                el.remove();
-                return;
-            }
-            for (let k = 0; k < cells.length; k++) {
-                const [x0, y0] = cells[k];
-                for (let tries = 0; tries < (small ? 24 : 8); tries++) {
-                    const x = Math.min(width - w - 14, Math.max(14, x0 + rand() * Math.max(1, cw - w)));
-                    const y = Math.min(height - h - 14, Math.max(topSafe + 12, y0 + rand() * Math.max(1, ch - h)));
-                    if (inCenter(x, y, w, h)) {
-                        continue;
-                    }
-                    const box = small ? [x - 8, y - 4, x + w + 8, y + h + 4] : [x - 18, y - 12, x + w + 18, y + h + 12];
-                    if (boxes.some(o => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1])) {
-                        continue;
-                    }
-                    boxes.push(box);
-                    cells.splice(k, 1);
-                    el.style.left = `${f(x + (w - tw) / 2)}px`;
-                    el.style.top = `${f(y + (h - th) / 2)}px`;
-                    // When the scan line (from -15% to 110% of the width) passes the centre.
-                    const delay = SCAN_MS * ((x + w / 2) / width + 0.15) / 1.25;
-                    el.style.setProperty('--d', `${Math.round(delay)}ms`);
-                    // Parallax depth: drawings sit a little nearer than the text.
-                    el.style.setProperty('--z', f((isDrawing ? 0.8 : 0.35) + rand() * 0.5));
-                    if (isDrawing) {
-                        drawings++;
-                    } else {
-                        texts++;
-                    }
-                    el.dataset.placed = '1';
-                    return;
+            // Largest first and, among equals, whatever starts out beside the name.
+            const rank = s => -Math.round(s.size * 4) * 1000 + Math.abs(Math.abs(wrap(s.x + offset)) - beside);
+            spots.sort((a, b) => rank(a) - rank(b));
+
+            // Leave room between ideas, also across the seam where the strip repeats.
+            const roomy = [];
+            spots.forEach(s => {
+                if (roomy.every(o => {
+                    const dx = Math.abs(s.x - o.x);
+                    return Math.hypot(Math.min(dx, loop - dx), (s.y - o.y) * 1.5) > GAP * Math.min(s.size + 0.15, 1.4);
+                })) {
+                    roomy.push(s);
                 }
-            }
-            el.remove();
+            });
+            return roomy;
+        };
+        // Make the loop long enough for every idea to have its own tile.
+        let copies = Math.max(2, Math.ceil((width + 320) / period));
+        loop = copies * period;
+        let spots = findSpots(copies);
+        while (spots.length < IDEAS.size && copies < 7) {
+            copies++;
+            loop = copies * period;
+            spots = findSpots(copies);
+        }
+
+        track.textContent = '';
+        web.textContent = '';
+        layer.append(web, track);
+        items = [...assign(spots)].map(([name, spot]) => {
+            const el = makeFragment(...IDEAS.get(name));
+            track.append(el);
+            return { el, name, home: spot.x, ...spot };
         });
-        pool.filter(el => el.dataset.placed).forEach(el => {
-            el.addEventListener('mouseenter', () => play(el, true));
-            el.addEventListener('mouseleave', () => play(el, false));
-            el.addEventListener('click', () => {
-                play(el, true);
-                clearTimeout(el._t);
-                el.classList.add('is-active');
-                el._t = setTimeout(() => {
-                    el.classList.remove('is-active');
-                    play(el, false);
-                }, 4500);
+        frags = items.map(item => item.el);
+        const sizes = frags.map(el => [el.offsetWidth, el.offsetHeight]);
+        items.forEach((item, i) => {
+            const [w, h] = sizes[i];
+            const fit = Math.min(1.5, 150 / w, 88 / h);
+            // Writing stays readable even in the small tiles.
+            const scale = Math.max(fit * item.size, item.el.classList.contains('ink-drawing') ? 0 : Math.min(fit, 0.8));
+            Object.assign(item, { w: w * scale, h: h * scale });
+            const { style } = item.el;
+            style.top = `${f(item.y)}px`;
+            style.setProperty('--s', f(scale));
+            // Small ideas grow to a readable size while they play.
+            const big = Math.max(scale, Math.min(fit, 1.2));
+            style.setProperty('--big', f(big));
+            // A clicked one comes closer still, as far as the space beside the name allows.
+            const roomX = small ? width - 32 : 2 * (width * FOCUS - words.half - 20);
+            const roomY = 2 * Math.min(item.y - topSafe, height - item.y) - 12;
+            style.setProperty('--closer', f(Math.max(scale, Math.min(big * 1.5, roomX / w, roomY / h))));
+            item.strength = Math.min(0.78, 0.36 + 0.42 * item.size);
+            const delay = SCAN_MS * ((wrap(item.x + offset) + width / 2) / width + 0.15) / 1.25;
+            item.delay = Math.min(SCAN_MS, Math.max(0, delay));
+            style.setProperty('--d', `${Math.round(item.delay)}ms`);
+            listen(item);
+        });
+        const links = join().map(pair => drawLink(pair, px)).filter(Boolean);
+        links.forEach(link => {
+            web.append(link.el);
+            link.ends.forEach((item, i) => {
+                (item.links ??= []).push([link.el, i === 1, link.ends[1 - i]]);
             });
         });
+        const cells = items.map(item => {
+            item.cellEl = shape('ink-cell', `<path d="${item.cell}"/>`);
+            web.prepend(item.cellEl);
+            return { el: item.cellEl, ends: [item], home: item.home };
+        });
+        movers = [...items, ...links, ...cells];
+        movers.forEach(m => {
+            m.turn = null;
+        });
+        layer.innerHTML = drawTiling(px);
+        layer.append(web, track);
+        if (SCAN) {
+            layer.append(SCAN);
+        }
+        slide(0);
     }
 
-    layout();
+    // How clear of the name a box is, from 0 (touching) to 1 and up.
+    const clearance = (x, y, halfW, halfH) => Math.max(
+        (Math.abs(x) - words.half - halfW) / 70,
+        (Math.abs(y - words.y) - words.tall - halfH) / 26
+    );
+    const step = t => Math.round(sm(t) * 16) / 16;
 
-    // The fragments drift a few pixels with the cursor, nearer ones further.
+    // Move the strip by dx, and bring round whatever has left the view.
+    function slide(dx) {
+        offset = (offset + dx) % loop;
+        const x = width / 2 + offset;
+        track.style.transform = `translate3d(${f(x)}px, 0, 0)`;
+        web.style.transform = track.style.transform;
+        const tiles = layer.firstChild;
+        tiles.style.transform = `translate3d(${f((x % period + period) % period - period)}px, 0, 0)`;
+        movers.forEach(m => {
+            const turnsAway = Math.round((m.home + offset) / loop);
+            if (turnsAway !== m.turn) {
+                m.turn = turnsAway;
+                m.x = m.home - turnsAway * loop;
+                if (m.ends) {
+                    m.el.style.left = `${f(-turnsAway * loop)}px`;
+                } else {
+                    m.el.style.left = `${f(m.x)}px`;
+                }
+            }
+            if (m.strength) {
+                // Near the name, or at the edge of the screen, an idea fades out as a whole.
+                const inside = (width / 2 - Math.abs(m.x + offset) - m.w / 2) / (width < 768 ? 24 : 40);
+                const fade = step(Math.min(inside, clearance(m.x + offset, m.y, m.w / 2, m.h / 2)));
+                if (fade !== m.fade) {
+                    m.fade = fade;
+                    m.el.style.setProperty('--f', fade);
+                    m.el.style.setProperty('--a', f(m.strength * fade));
+                    m.el.classList.toggle('is-faded', fade < 0.3);
+                }
+            } else if (m.points) {
+                // A link shows only as much as the fainter of the ideas it joins,
+                // and not at all if it would run behind the name.
+                const dx = offset - turnsAway * loop;
+                const least = Math.min(...m.ends.map(end => end.fade));
+                const fade = least && Math.min(least, step(Math.min(...m.points.map(([x, y]) => clearance(x + dx, y, 0, 0)))));
+                if (fade !== m.fade) {
+                    m.fade = fade;
+                    m.el.style.setProperty('--f', fade);
+                }
+            }
+        });
+    }
+
+    // ---------- Hover, click, drag and drift ----------
+    let hot = null; // under the cursor
+    let focus = null; // clicked, and brought beside the name
+    let drag = null;
+    let glide = 0; // px per second left over from a drag
+
+    const light = (item, on) => {
+        play(item.el, on);
+        item.cellEl.classList.toggle('is-lit', on);
+        (item.links || []).forEach(([el, backward]) => {
+            el.classList.toggle('is-backward', backward);
+            el.classList.toggle('is-lit', on);
+        });
+    };
+
+    // The other ideas step back while one has the attention.
+    const hush = () => layer.classList.toggle('is-hushed', Boolean(hot || focus));
+
+    function release() {
+        if (focus) {
+            const item = focus;
+            focus = null;
+            hush();
+            clearTimeout(item.timer);
+            item.el.classList.remove('is-active', 'is-close');
+            if (item !== hot) {
+                light(item, false);
+            }
+        }
+    }
+
+    function listen(item) {
+        item.el.addEventListener('mouseenter', () => {
+            if (!drag) {
+                stopPreview();
+                item.el.classList.add('is-in');
+                hot = item;
+                hush();
+                light(item, true);
+            }
+        });
+        item.el.addEventListener('mouseleave', () => {
+            if (hot === item) {
+                hot = null;
+                hush();
+            }
+            if (focus !== item) {
+                light(item, false);
+            }
+        });
+    }
+
+    function choose(item) {
+        release();
+        stopPreview();
+        focus = item;
+        hush();
+        item.el.classList.add('is-in', 'is-active', 'is-close');
+        light(item, true);
+        item.timer = setTimeout(release, 5000);
+        if (reduceMotion) {
+            slide(awayFromName(item));
+        }
+    }
+
+    // How far a clicked idea is from its place beside the name (or, on phones, the middle).
+    const awayFromName = item => {
+        const x = item.x + offset;
+        return (width < 768 ? 0 : (x < 0 ? -1 : 1) * width * FOCUS) - x;
+    };
+
+    const onText = target => Boolean(target.closest('#full-name, #tagline, a, button'));
+    hero.addEventListener('pointerdown', event => {
+        if (event.button === 0 && !onText(event.target)) {
+            drag = { x: event.clientX, from: event.clientX, time: event.timeStamp, moved: false, target: event.target };
+            glide = 0;
+        }
+    });
+    // Dragging the strip should not select the text around it.
+    hero.addEventListener('mousedown', event => {
+        if (!onText(event.target)) {
+            event.preventDefault();
+        }
+    });
+    window.addEventListener('pointermove', event => {
+        if (!drag || (!drag.moved && Math.abs(event.clientX - drag.from) < 5)) {
+            return;
+        }
+        if (!drag.moved) {
+            drag.moved = true;
+            release();
+            stopPreview();
+            hero.classList.add('is-dragging');
+        }
+        const dx = event.clientX - drag.x;
+        const dt = Math.max(1, event.timeStamp - drag.time);
+        glide = glide * 0.6 + (dx / dt * 1000) * 0.4;
+        drag.x = event.clientX;
+        drag.time = event.timeStamp;
+        slide(dx);
+    });
+    const drop = event => {
+        if (!drag) {
+            return;
+        }
+        const { moved, target, time } = drag;
+        drag = null;
+        hero.classList.remove('is-dragging');
+        if (event.type === 'pointercancel' || !moved || event.timeStamp - time > 80) {
+            glide = 0;
+        }
+        if (event.type === 'pointerup' && !moved) {
+            const item = items.find(i => i.el.contains(target));
+            if (item) {
+                choose(item);
+            } else {
+                release();
+            }
+        }
+    };
+    window.addEventListener('pointerup', drop);
+    window.addEventListener('pointercancel', drop);
+
+    // ---------- Tiles under the cursor ----------
+    // They light up in turn and fade, leaving a short trail.
+    let cursor = null; // px from the banner's top left corner
+    let checked = null; // where the last look was
+    let underfoot = null;
+    function leaveTile() {
+        if (underfoot) {
+            const { el } = underfoot;
+            el.classList.remove('is-lit');
+            setTimeout(() => el.remove(), 1400);
+            underfoot = null;
+        }
+    }
+    function tread() {
+        if (!cursor || drag) {
+            leaveTile();
+            return;
+        }
+        const x = cursor[0] - width / 2 - offset;
+        if (checked && Math.hypot(x - checked[0], cursor[1] - checked[1]) < 3) {
+            return;
+        }
+        checked = [x, cursor[1]];
+        // The tile whose center is nearest, as the hyperbolic plane measures it.
+        const here = toDisk([0, (cursor[1] - midline) / unit]);
+        let least = OUTER / 2;
+        let found = null;
+        TILES.forEach((tile, i) => {
+            const turn = Math.round((x - tile.at[0] * unit) / period);
+            const dx = tile.at[0] + turn * PERIOD - x / unit;
+            const far = Math.abs(dx) < 1 ? distance(here, toDisk([dx, tile.at[1]])) : Infinity;
+            if (far < least) {
+                least = far;
+                found = { tile, turn, key: `${i} ${turn}` };
+            }
+        });
+        if (found?.key === underfoot?.key) {
+            return;
+        }
+        leaveTile();
+        if (found) {
+            const { tile, turn, key } = found;
+            const el = shape('ink-step', `<path d="${outline(tile, w => [(w[0] + turn * PERIOD) * unit, midline + w[1] * unit])}"/>`);
+            web.prepend(el);
+            underfoot = { el, key };
+            el.getBoundingClientRect(); // start from dark, so that the light fades in
+            el.classList.add('is-lit');
+        }
+    }
+
+    // The strip drifts slowly, and waits while an idea is playing.
+    const DRIFT = -14; // px per second
+    let raf = 0;
+    let last = 0;
+    let pace = 0;
+    const frame = now => {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const resting = hot || drag || focus || !layer.classList.contains('is-done');
+        pace += ((resting ? 0 : 1) - pace) * Math.min(1, dt * 4);
+        let dx = DRIFT * pace * dt;
+        if (focus) {
+            dx += awayFromName(focus) * Math.min(1, dt * 4);
+        } else if (!drag && Math.abs(glide) > 4) {
+            dx += glide * dt;
+            glide *= Math.exp(-dt * 3);
+        }
+        if (Math.abs(dx) > 0.001) {
+            slide(dx);
+        }
+        tread();
+        raf = requestAnimationFrame(frame);
+    };
+    const run = visible => {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        if (visible && !reduceMotion) {
+            last = performance.now();
+            raf = requestAnimationFrame(frame);
+        }
+    };
+
+    // ---------- Reveal ----------
+    const showAll = () => {
+        layer.classList.remove('is-revealing');
+        layer.classList.add('is-done');
+        frags.forEach(el => el.classList.add('is-in'));
+    };
+
+    function reveal() {
+        if (reduceMotion) {
+            showAll();
+            return;
+        }
+        layer.classList.add('is-revealing');
+        // An idea answers the cursor as soon as the scan line has inked it in.
+        items.forEach(({ el, delay }) => later(() => el.classList.add('is-ready'), delay + 300));
+        later(showAll, SCAN_MS + 900);
+    }
+
+    // Once per visit, a short train of thought plays by itself: one idea, then
+    // one it is linked to, then another.
+    const THOUGHTS = 3;
+    const thoughts = [];
+    let preview = null;
+    let previewed = reduceMotion;
+    function endThought() {
+        if (preview) {
+            const item = preview;
+            preview = null;
+            item.el.classList.remove('is-active', 'is-preview');
+            light(item, false);
+        }
+    }
+    function stopPreview() {
+        previewed = true;
+        endThought();
+    }
+    function startPreview() {
+        if (previewed || document.hidden || window.scrollY > hero.clientHeight / 3) {
+            return;
+        }
+        const linked = (thoughts.at(-1)?.links || []).map(([, , other]) => other);
+        // Start beside the name, with an idea that leads somewhere.
+        const beside = item => width < 768 || Math.abs(item.x + offset) - item.w / 2 > width * 0.24;
+        const leads = item => (item.links || []).some(([, , other]) => other.fade > 0.5);
+        const fresh = item => item.fade > 0.5 && !thoughts.includes(item);
+        const leadsOn = linked.filter(fresh);
+        // Phones rarely have room for two linked ideas, so there any other one will do.
+        const next = leadsOn.length || (thoughts.length && width >= 768) ? leadsOn : items.filter(item => beside(item) && fresh(item));
+        const item = next.sort((a, b) => leads(b) - leads(a) || b.size - a.size)[0];
+        if (!item) {
+            return;
+        }
+        thoughts.push(item);
+        preview = item;
+        item.el.classList.add('is-active', 'is-preview');
+        light(item, true);
+        later(() => {
+            if (preview === item) {
+                endThought();
+                if (thoughts.length < THOUGHTS) {
+                    startPreview();
+                }
+            }
+        }, 3800);
+    }
+
+    build();
+    reveal();
+    later(startPreview, SCAN_MS + 1500);
+    new IntersectionObserver(entries => run(entries.at(-1).isIntersecting)).observe(hero);
+
+    // A soft light follows the cursor.
     if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        let px = 0;
-        let py = 0;
-        // The drift eases toward the cursor in one animation-frame loop that
-        // stops once it settles. Each fragment gets an inline transform; a
-        // custom property on the layer (or a CSS transition per fragment)
-        // restyled every SVG and MathML node inside the fragments on each move.
-        let cx = 0;
-        let cy = 0;
-        let raf = 0;
-        let frags = [];
-        const step = () => {
-            cx += (px - cx) * 0.05;
-            cy += (py - cy) * 0.05;
-            const settled = Math.abs(px - cx) < 0.002 && Math.abs(py - cy) < 0.002;
-            if (settled) {
-                cx = px;
-                cy = py;
-            }
-            for (const [frag, z] of frags) {
-                frag.style.transform = `translate3d(${f(cx * z * -12)}px, ${f(cy * z * -8)}px, 0)`;
-            }
-            raf = settled ? 0 : requestAnimationFrame(step);
-        };
-        const aim = (x, y) => {
-            px = x;
-            py = y;
-            if (!raf) {
-                frags = [...layer.querySelectorAll('.ink-frag')].map(frag => [frag, parseFloat(frag.style.getPropertyValue('--z')) || 0.5]);
-                raf = requestAnimationFrame(step);
-            }
-        };
+        const glow = document.createElement('div');
+        glow.className = 'ink-glow';
+        hero.prepend(glow);
         hero.addEventListener('pointermove', event => {
             const box = hero.getBoundingClientRect();
-            aim((event.clientX - box.left) / box.width * 2 - 1, (event.clientY - box.top) / box.height * 2 - 1);
+            glow.style.transform = `translate3d(${f(event.clientX - box.left)}px, ${f(event.clientY - box.top)}px, 0)`;
+            glow.style.opacity = 1;
+            cursor = event.pointerType === 'mouse' ? [event.clientX - box.left, event.clientY - box.top] : null;
         });
-        hero.addEventListener('pointerleave', () => aim(0, 0));
-    }
-    if (reduceMotion) {
-        layer.classList.add('is-done');
-    } else {
-        layer.classList.add('is-revealing');
-        setTimeout(() => {
-            layer.classList.remove('is-revealing');
-            layer.classList.add('is-done');
-        }, SCAN_MS + 900);
+        hero.addEventListener('pointerleave', () => {
+            glow.style.opacity = 0;
+            cursor = null;
+        });
     }
 
     let resizeTimer;
-    let lastWidth = hero.clientWidth;
     window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
-            if (hero.clientWidth === lastWidth) {
-                return; // ignore mobile URL-bar height changes
+            if (hero.clientWidth === width && hero.clientHeight === height) {
+                return;
             }
-            lastWidth = hero.clientWidth;
-            layout();
-            layer.classList.add('is-done');
+            stopPreview();
+            release();
+            hot = null;
+            hush();
+            offset = 0;
+            build();
+            showAll();
         }, 150);
     });
 })();

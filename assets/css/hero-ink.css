@@ -1,7 +1,9 @@
-/* Hero ink layer: faint equations and drawings behind the name. */
+/* Hero ink layer: equations and drawings on a hyperbolic tiling behind the name. */
 #hero-ink {
     --ink-scale: 1.2;
     --ink-accent: #f2c230;
+    --ink-tile: rgba(142, 209, 252, 0.022);
+    --ink-edge: rgba(201, 219, 234, 0.055);
     position: absolute;
     z-index: -1;
     inset: 0;
@@ -11,12 +13,131 @@
 }
 
 .ink-frag {
-    --a: 0.2;
+    --a: 0.5;
     position: absolute;
     opacity: 0;
+    transform: translate(-50%, -50%) scale(var(--s, 1));
     line-height: 1;
     white-space: nowrap;
-    transition: opacity 0.35s ease;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+/* The strip: the tiling and the ideas each slide as one layer. */
+#intro-section {
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+#intro-section.is-dragging {
+    cursor: grabbing;
+}
+
+#full-name,
+#tagline {
+    cursor: auto;
+}
+
+.ink-frag {
+    cursor: pointer;
+}
+
+.ink-tiles,
+.ink-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
+}
+
+.ink-tiles {
+    max-width: none;
+    stroke: var(--ink-edge);
+    stroke-width: 0.8;
+    fill: none;
+}
+
+.ink-link,
+.ink-cell,
+.ink-step {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.ink-link {
+    opacity: calc(0.38 * var(--f, 1));
+    stroke: currentColor;
+    stroke-width: 1.1;
+    fill: none;
+    transition: opacity 0.3s ease, stroke 0.3s ease;
+}
+
+.ink-link.is-lit {
+    opacity: calc(0.95 * var(--f, 1));
+}
+
+.ink-link circle {
+    fill: currentColor;
+    stroke: none;
+}
+
+/* A gold pulse runs from the idea to the ones it belongs with. */
+.ink-pulse {
+    opacity: 0;
+    stroke: var(--ink-accent);
+    stroke-width: 2;
+    stroke-dasharray: 0.3 1;
+    stroke-dashoffset: 0.3;
+}
+
+.ink-link.is-lit .ink-pulse {
+    opacity: 1;
+    animation: ink-pulse 1.5s ease-in-out infinite;
+}
+
+.ink-link.is-backward .ink-pulse {
+    animation-direction: reverse;
+}
+
+/* The tile under an idea lights up with it. */
+.ink-cell {
+    opacity: 0;
+    fill: rgba(142, 209, 252, 0.08);
+    stroke: rgba(142, 209, 252, 0.4);
+    transition: opacity 0.4s ease;
+}
+
+.ink-cell.is-lit {
+    opacity: 1;
+}
+
+/* Tiles light up under the cursor, and fade more slowly than they lit. */
+.ink-step {
+    opacity: 0;
+    fill: rgba(142, 209, 252, 0.075);
+    stroke: rgba(142, 209, 252, 0.22);
+    transition: opacity 1.3s ease-out;
+}
+
+.ink-step.is-lit {
+    opacity: 1;
+    transition-duration: 0.12s;
+}
+
+.ink-tiles {
+    pointer-events: none;
+}
+
+.is-revealing .ink-tiles {
+    animation: ink-fade 1.6s ease-out both;
+}
+
+.is-revealing .ink-link {
+    animation: ink-fade 1s ease-out 2s backwards;
 }
 
 .ink-art {
@@ -67,15 +188,6 @@
     transform: scaleX(-1);
 }
 
-.ink-code,
-.ink-caps {
-    --a: 0.17;
-}
-
-.ink-drawing {
-    --a: 0.22;
-}
-
 /* Reveal: a scan line sweeps left to right and inks each fragment in. */
 .ink-scan {
     position: absolute;
@@ -92,19 +204,66 @@
     animation: ink-scan 2.4s linear forwards;
 }
 
-.is-revealing .ink-frag {
+.is-revealing .ink-frag:not(.is-in) {
     animation: ink-in 0.9s ease-out var(--d, 0ms) forwards;
 }
 
-.is-done .ink-frag {
-    opacity: var(--a);
+.ink-frag.is-ready,
+.ink-frag.is-in {
     pointer-events: auto;
 }
 
-.is-done .ink-frag:hover,
-.is-done .ink-frag.is-active {
+.ink-frag.is-in {
+    opacity: var(--a);
+    animation: none;
+}
+
+/* Ideas behind the name are out of reach. */
+.ink-frag.is-faded {
+    pointer-events: none;
+}
+
+/* While one idea has the attention, the unrelated ones step back. */
+.is-hushed .ink-frag.is-in:not(:hover, .is-active, .is-linked) {
+    opacity: calc(0.45 * var(--a));
+}
+
+.is-hushed .ink-link:not(.is-lit) {
+    opacity: calc(0.16 * var(--f, 1));
+}
+
+/* A linked idea lights up and swells as the pulse reaches it. */
+.ink-frag.is-in.is-linked {
+    opacity: calc(0.95 * var(--f, 1));
+    animation: ink-arrive 1.5s ease-in-out infinite;
+}
+
+.ink-frag.is-in:hover,
+.ink-frag.is-in.is-active {
     z-index: 1;
-    opacity: 0.9;
+    animation: none;
+    opacity: var(--f, 1);
+    transform: translate(-50%, -50%) scale(var(--big, 1));
+}
+
+/* A clicked idea comes closer. */
+.ink-frag.is-in.is-close {
+    z-index: 2;
+    transform: translate(-50%, -50%) scale(var(--closer, 1));
+}
+
+/* The soft light that follows the cursor. */
+.ink-glow {
+    position: absolute;
+    z-index: -1;
+    top: -260px;
+    left: -260px;
+    width: 520px;
+    height: 520px;
+    opacity: 0;
+    background: radial-gradient(closest-side, rgba(142, 209, 252, 0.07), transparent);
+    pointer-events: none;
+    transition: opacity 0.4s ease;
 }
 
 /* Equations and inscriptions dissolve into an animation of the idea. */
@@ -127,14 +286,14 @@
     overflow: visible;
 }
 
-.is-done .has-demo:hover .ink-art,
-.is-done .has-demo.is-active .ink-art {
+.has-demo.is-in:hover .ink-art,
+.has-demo.is-in.is-active .ink-art {
     opacity: 0;
     filter: blur(2px);
 }
 
-.is-done .has-demo:hover .ink-demo,
-.is-done .has-demo.is-active .ink-demo {
+.has-demo.is-in:hover .ink-demo,
+.has-demo.is-in.is-active .ink-demo {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1);
 }
@@ -143,8 +302,8 @@
     transition: fill 0.3s ease;
 }
 
-.is-done .ink-frag:hover .ink-red,
-.is-done .ink-frag.is-active .ink-red {
+.ink-frag.is-in:hover .ink-red,
+.ink-frag.is-in.is-active .ink-red {
     fill: #f0656b;
 }
 
@@ -155,23 +314,28 @@
     100% { transform: translateX(125vw); opacity: 0; }
 }
 
+@keyframes ink-pulse {
+    to { stroke-dashoffset: -1; }
+}
+
+@keyframes ink-arrive {
+    0%, 60%, 100% { transform: translate(-50%, -50%) scale(var(--s, 1)); }
+    80% { transform: translate(-50%, -50%) scale(calc(1.14 * var(--s, 1))); }
+}
+
+@keyframes ink-fade {
+    from { opacity: 0; }
+}
+
 @keyframes ink-in {
     0% { opacity: 0; filter: blur(3px); }
-    35% { opacity: 0.75; filter: blur(0); }
+    35% { opacity: calc(0.75 * var(--f, 1)); filter: blur(0); }
     100% { opacity: var(--a); filter: blur(0); }
 }
 
-/* Keep the name and tagline clear. */
-#hero-ink {
-    -webkit-mask-image: radial-gradient(ellipse 42% 34% at 50% calc(50% + var(--nav-height) / 2), transparent 35%, #000 100%);
-    mask-image: radial-gradient(ellipse 42% 34% at 50% calc(50% + var(--nav-height) / 2), transparent 35%, #000 100%);
-}
-
 @media (max-width: 767px) {
-    #hero-ink {
-        --ink-scale: 0.85;
-        -webkit-mask-image: radial-gradient(ellipse 70% 32% at 50% calc(50% + var(--nav-height) / 2), transparent 60%, #000 100%);
-        mask-image: radial-gradient(ellipse 70% 32% at 50% calc(50% + var(--nav-height) / 2), transparent 60%, #000 100%);
+    #intro-section {
+        --hero-space: 128px;
     }
 
     .ink-math math {
@@ -187,8 +351,23 @@
 
 @media (prefers-reduced-motion: reduce) {
     .ink-frag,
+    .ink-link,
+    .ink-cell,
     .ink-art,
     .ink-demo {
         transition: none;
+    }
+
+    .ink-frag.is-in.is-linked {
+        animation: none;
+    }
+
+    .ink-link.is-lit .ink-pulse {
+        opacity: 0;
+        animation: none;
+    }
+
+    .ink-link.is-lit {
+        stroke: var(--ink-accent);
     }
 }
