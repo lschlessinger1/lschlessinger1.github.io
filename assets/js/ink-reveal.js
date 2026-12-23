@@ -1271,8 +1271,14 @@
         ...TEXTS.map(([kind, text]) => [text, [kind, text]])
     ]);
 
+    // Where a clicked idea goes: right of the middle, clear of the name on the left.
+    const FOCUS = 0.22;
+
     const track = document.createElement('div');
     track.className = 'ink-track';
+    const view = document.createElement('div'); // stays put, and fades the ideas out around the name
+    view.className = 'ink-view';
+    view.append(track);
     const SCAN = layer.querySelector('.ink-scan');
     let items = [];
     let loop = 0; // px before the ideas repeat
@@ -1402,8 +1408,8 @@
             });
         }
         // Largest first and, among equals, whatever starts out beside the name.
-        const beside = small ? 0 : width * 0.34;
-        const rank = s => -Math.round(s.size * 4) * 1000 + Math.abs(Math.abs(s.x) - beside);
+        const beside = small ? 0 : width * FOCUS;
+        const rank = s => -Math.round(s.size * 4) * 1000 + Math.abs(s.x - beside);
         spots.sort((a, b) => rank(a) - rank(b));
 
         // Leave room between ideas, also across the seam where the strip repeats.
@@ -1418,7 +1424,7 @@
         });
 
         track.textContent = '';
-        layer.append(track);
+        layer.append(view);
         items = [...assign(roomy)].map(([name, spot]) => {
             const el = makeFragment(...IDEAS.get(name));
             track.append(el);
@@ -1455,7 +1461,7 @@
             m.turn = null;
         });
         layer.innerHTML = drawTiling(px);
-        layer.append(track);
+        layer.append(view);
         if (SCAN) {
             layer.append(SCAN);
         }
@@ -1540,7 +1546,7 @@
     // How far a clicked idea is from its place beside the name (or, on phones, the middle).
     const awayFromName = item => {
         const x = item.x + offset;
-        return (width < 768 ? 0 : (x < 0 ? -1 : 1) * width * 0.34) - x;
+        return (width < 768 ? 0 : width * FOCUS) - x;
     };
 
     const onText = target => Boolean(target.closest('#full-name, #tagline, a, button'));
@@ -1599,7 +1605,7 @@
     const lamp = { x: 0, y: 0, cursor: false };
     function shine(now) {
         if (!lamp.cursor) {
-            lamp.x += (width * (0.5 + 0.38 * Math.sin(now / 5200)) - lamp.x) * 0.03;
+            lamp.x += (width * (width < 1100 ? 0.5 + 0.38 * Math.sin(now / 5200) : 0.75 + 0.2 * Math.sin(now / 5200)) - lamp.x) * 0.03;
             lamp.y += (height * (0.56 + 0.3 * Math.sin(now / 3100)) - lamp.y) * 0.03;
         }
         const reach = Math.min(420, width * 0.6);
@@ -1693,8 +1699,8 @@
         }
         // The largest one that is clear of the name and fully in view.
         const clear = item => {
-            const x = Math.abs(item.x + offset);
-            return x + item.w / 2 < width / 2 - 8 && (width < 768 || x - item.w / 2 > width * 0.26);
+            const x = item.x + offset;
+            return Math.abs(x) + item.w / 2 < width / 2 - 8 && (width < 768 || x - item.w / 2 > width * 0.05);
         };
         preview = items.filter(clear).sort((a, b) => b.size - a.size)[0] || null;
         if (preview) {

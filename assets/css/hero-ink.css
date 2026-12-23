@@ -2,8 +2,8 @@
 #hero-ink {
     --ink-scale: 1.2;
     --ink-accent: #f2c230;
-    --ink-tile: rgba(142, 209, 252, 0.05);
-    --ink-edge: rgba(201, 219, 234, 0.1);
+    --ink-tile: rgba(142, 209, 252, 0.022);
+    --ink-edge: rgba(201, 219, 234, 0.055);
     position: absolute;
     z-index: -1;
     inset: 0;
@@ -249,27 +249,43 @@
     100% { opacity: var(--a); filter: blur(0); }
 }
 
-/* Keep the name and tagline clear. */
-#hero-ink {
-    -webkit-mask-image: radial-gradient(ellipse 34% 30% at 50% calc(50% + var(--nav-height) / 2), transparent 62%, #000 100%);
-    mask-image: radial-gradient(ellipse 34% 30% at 50% calc(50% + var(--nav-height) / 2), transparent 62%, #000 100%);
+/* Keep the name and tagline clear: the ink fades in to their right, or on
+   narrow screens above and below them. */
+#intro-section .container {
+    pointer-events: none;
+}
+
+#full-name,
+#tagline {
+    margin-inline: 0;
+    pointer-events: auto;
+}
+
+.ink-view {
+    --clear: linear-gradient(90deg, transparent calc(50% + 30px), #000 calc(50% + 190px));
+    position: absolute;
+    inset: 0;
+    /* Unlike the mask, this also keeps faded ideas from catching the cursor. */
+    clip-path: inset(0 0 0 calc(50% + 30px));
+    -webkit-mask-image: var(--clear);
+    mask-image: var(--clear);
 }
 
 @media (max-width: 1099px) {
-    #hero-ink {
-        -webkit-mask-image: radial-gradient(ellipse 50% 30% at 50% calc(50% + var(--nav-height) / 2), transparent 70%, #000 100%);
-        mask-image: radial-gradient(ellipse 50% 30% at 50% calc(50% + var(--nav-height) / 2), transparent 70%, #000 100%);
+    .ink-view {
+        clip-path: none;
+        --clear: radial-gradient(ellipse 75% 34% at 30% calc(50% + var(--nav-height) / 2), transparent 65%, #000 100%);
     }
 }
 
 @media (max-width: 767px) {
     #intro-section {
         --hero-space: 128px;
+        padding-inline: 0;
     }
 
-    #hero-ink {
-        -webkit-mask-image: radial-gradient(ellipse 75% 26% at 50% calc(50% + var(--nav-height) / 2), transparent 65%, #000 100%);
-        mask-image: radial-gradient(ellipse 75% 26% at 50% calc(50% + var(--nav-height) / 2), transparent 65%, #000 100%);
+    .ink-view {
+        --clear: radial-gradient(ellipse 95% 27% at 40% calc(50% + var(--nav-height) / 2), transparent 65%, #000 100%);
     }
 
     .ink-math math {
