@@ -94,26 +94,13 @@ function renderMedia(item, prefix) {
     return `<a class="${prefix}-media result-image ${escapeHtml(item.imageClass || '')}" href="${src}" data-image${viewAttr} data-title="${title}" data-alt="${alt}" aria-label="Enlarge image: ${title}">${visual}<span class="enlarge-image" aria-hidden="true">Enlarge</span></a>`;
 }
 
-// "With A, B and C", or nothing for solo work.
-function creditLine(item) {
-    const names = item.coauthors || [];
-    if (!names.length) return '';
-    const last = names.at(-1);
-    return `With ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${last}` : last}`;
-}
-
-function renderCredit(item) {
-    const credit = creditLine(item);
-    return credit ? `\n        <p class="work-credit">${escapeHtml(credit)}</p>` : '';
-}
-
 // Selected work: a large card with its own featured description.
 function renderFeatured(item) {
     return `<article class="featured-card">
     ${renderMedia(item, 'featured')}
     <div class="featured-body">
         <h3>${escapeHtml(item.title)}</h3>
-        <p class="featured-description">${escapeHtml(item.featured.description)}</p>${renderCredit(item)}
+        <p class="featured-description">${escapeHtml(item.featured.description)}</p>
         <a class="featured-action" href="${attrUrl(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.featured.linkText)}<span class="visually-hidden">: ${escapeHtml(item.title)} (opens in a new tab)</span></a>
     </div>
 </article>`;
@@ -132,7 +119,7 @@ function renderRow(item, level = 3) {
     <div class="work-row-body">
         <h${level}>${escapeHtml(item.title)}</h${level}>
         <div class="work-meta">${badges}</div>
-        <p class="work-row-description">${escapeHtml(item.description)}</p>${renderCredit(item)}
+        <p class="work-row-description">${escapeHtml(item.description)}</p>
         <a class="collection-action" href="${attrUrl(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.linkText)}<span class="visually-hidden">: ${escapeHtml(item.title)} (opens in a new tab)</span></a>
     </div>
 </article>`;
@@ -167,8 +154,7 @@ function workType(link) {
     return 'CreativeWork';
 }
 
-// JSON-LD @graph of every work, each authored by the Person entity (#person)
-// and any co-authors.
+// JSON-LD @graph of every work, each authored by the Person entity (#person).
 function renderWorksJsonLd(items) {
     const graph = items.filter(isValid).map(item => ({
         '@type': item.schemaType || workType(item.link),
@@ -178,9 +164,7 @@ function renderWorksJsonLd(items) {
         url: item.link,
         image: SITE + item.imgSrc,
         ...(item.year ? { dateCreated: String(item.year) } : {}),
-        author: item.coauthors?.length
-            ? [{ '@id': PERSON_ID }, ...item.coauthors.map(name => ({ '@type': 'Person', name }))]
-            : { '@id': PERSON_ID }
+        author: { '@id': PERSON_ID }
     }));
     // Escape "<" so nothing in the data can break out of the <script> element.
     const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }, null, 4)
@@ -244,7 +228,7 @@ function renderLlmsTxt(person, sections) {
     ];
     for (const { heading, items } of sections) {
         lines.push('', `## ${heading}`, '');
-        lines.push(...items.filter(isValid).map(item => `- ${markdownLink(item.title, item.link)}: ${item.description}${item.coauthors ? ` ${creditLine(item)}.` : ''}`));
+        lines.push(...items.filter(isValid).map(item => `- ${markdownLink(item.title, item.link)}: ${item.description}`));
     }
     lines.push('', '## Profiles and contact', '');
     lines.push(`- ${markdownLink('Website', person.url)}`);

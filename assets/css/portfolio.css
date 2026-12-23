@@ -182,7 +182,3 @@
    Only the hover styles are held back; the cards stay clickable. */
 .is-scrolling .featured-card:hover:not(:focus-within),.is-scrolling .work-row:hover:not(:focus-within) {transform:none;box-shadow:none}
 .is-scrolling .featured-card:hover .featured-media img,.is-scrolling .featured-card:hover .search-draw,.is-scrolling .work-row:hover .search-draw,.is-scrolling .work-row:hover .work-row-media img {transform:none}
-
-/* Co-author credits. */
-.work-credit {margin:0 0 4px;color:var(--color-muted);font-size:.88rem;line-height:1.5}
-.featured-body .work-credit {margin:-10px 0 20px;font-size:.94rem}
