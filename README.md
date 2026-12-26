@@ -11,7 +11,7 @@ Key features include:
 - Responsive design for various screen sizes.
 - Smooth scrolling for navigation.
 - Build-time rendering of project and research cards from JSON, plus an [`llms.txt`](https://llmstxt.org/) summary for AI agents.
-- Integration with Google Analytics and Microsoft Clarity for usage insights.
+- Cookie-free visit and link-click counts with [GoatCounter](https://www.goatcounter.com/).
 
 ## Tooling
 

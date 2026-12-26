@@ -34,7 +34,7 @@ Personal portfolio website (louschlessinger.com) hosted on GitHub Pages. Static 
 - `index.html` — single-page site with Bootstrap layout
 - `404.html` — GitHub Pages' page for missing addresses; keep its paths absolute
 - `assets/css/main.css` — custom styles with CSS custom properties
-- `assets/js/` — `main.js` (mobile menu open/close with Bootstrap's collapse classes, copyright year), `navigation-highlight.js`, `image-viewer.js`, `ink-reveal.js` (hero ink layer) and `page-motion.js` (section reveal, model-search tree, footer ping-pong)
+- `assets/js/` — `main.js` (mobile menu open/close with Bootstrap's collapse classes, copyright year), `link-clicks.js` (counts clicks on outbound links as GoatCounter events), `navigation-highlight.js`, `image-viewer.js`, `ink-reveal.js` (hero ink layer) and `page-motion.js` (section reveal, model-search tree, footer ping-pong)
 - `assets/data/` — `projects.json` and `research.json`, rendered into `index.html` at build time
 - `llms.txt` — generated Markdown summary for AI agents (from the JSON data + ProfilePage/Person JSON-LD); do not edit by hand
 - `assets/img/` — portfolio images (PNG/JPG with WebP variants)
@@ -54,7 +54,7 @@ Personal portfolio website (louschlessinger.com) hosted on GitHub Pages. Static 
 
 - Project/research cards rendered from JSON into static HTML at build time (`tools/build-content.js`)
 - WebP image optimization with fallback to original formats; card thumbnails ship 360/720px variants with `srcset`/`sizes`; the Enlarge viewer loads a web-sized `-view.webp` (`data-view-src`) while the link still opens the original
-- Performance: Google Analytics loads after the `load` event when the browser is idle, all scripts use `defer`, and no third-party origin is needed before first paint
+- Performance: GoatCounter (`count.js`, about 4 KB, no cookies) loads with `async`, all other scripts use `defer`, and no third-party origin is needed before first paint
 - Navigation behavior covered by `node:test` regression tests
 - Social sharing uses a generated and validated 1200×630 PNG
 - Accessibility: ARIA attributes, prefers-reduced-motion support
